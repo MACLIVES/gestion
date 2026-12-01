@@ -3,7 +3,10 @@
 // ---------------------------------------------------------------
 'use strict';
 
-function openModal(html, onReady) {
+// opciones.clase: clase extra para la ventana (p. ej. 'modal-gidt modal-usuario',
+// ventanas anchas con barra de título como en GIDT; el contenido gestiona su padding)
+function openModal(html, onReady, opciones = {}) {
+  modal.className = opciones.clase || '';
   modal.innerHTML = `<div class="modal-body">${html}</div>`;
   modal.showModal();
   $$('[data-close]', modal).forEach(b => b.addEventListener('click', () => modal.close()));
@@ -28,3 +31,6 @@ function confirmar(msg) {
     });
   });
 }
+
+// Al cerrar, la ventana vuelve a su tamaño normal
+modal.addEventListener('close', () => { modal.className = ''; });

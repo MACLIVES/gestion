@@ -488,6 +488,96 @@ dialog#modal::backdrop { background: rgba(10,30,45,.45); }
   #toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
 }
 
+
+/* =====================================================================
+   VENTANAS ESTILO GIDT (barra de título con botones apilados, campos
+   compactos, permisos en columnas). Mismas medidas que en GIDT/SALIDAS.
+   ===================================================================== */
+dialog#modal.modal-gidt { width: min(1180px, calc(100vw - 40px)); max-height: calc(100dvh - 40px); border-radius: 16px; }
+dialog#modal.modal-gidt .modal-body { padding: 0; max-height: calc(100dvh - 40px); display: flex; flex-direction: column; overflow: hidden; }
+.gm-form { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.gm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 26px 14px; border-bottom: 1px solid var(--border); flex: 0 0 auto; background: #fff; }
+.gm-title { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); letter-spacing: -.1px; }
+.gm-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+.gm-acciones { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
+.gm-cuerpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 22px 30px 26px; }
+.gm-aviso { margin: 0 0 14px; font-size: 12.5px; background: #fff8e6; border: 1px solid #f3dca0; border-radius: 8px; padding: 8px 12px; }
+.gm-error { margin: 14px 0 0; color: var(--bad); font-size: 12.5px; background: #fde4e2; border-radius: 7px; padding: 8px 12px; }
+.gm-nota { display: block; margin-top: 5px; font-size: 11px; color: var(--ink-soft); }
+
+/* Botones (los de GIDT: blancos con borde; el principal de color) */
+.gbtn { appearance: none; border: 1px solid var(--border); background: #fff; border-radius: 9px; padding: 9px 15px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 0; }
+.gbtn:hover { border-color: #c7cdd5; filter: none; }
+.gbtn-primario { background: var(--navy-2); border-color: var(--navy-2); color: #fff; }
+.gbtn-primario:hover { filter: brightness(1.1); border-color: var(--navy-2); }
+.gbtn-mini { padding: 7px 11px; font-size: 12px; }
+.gbtn-apilado { min-width: 84px; padding: 7px 12px 6px; flex-direction: column; gap: 3px; line-height: 1; }
+.gbtn-ico { font-size: 19px; line-height: 1; }
+.gbtn-txt { font-size: 11.5px; font-weight: 600; letter-spacing: .2px; }
+.gbtn-primario.sin-cambios { background: #fff; border-color: var(--border); color: #b4bac2; cursor: default; filter: none; }
+.gbtn-primario.sin-cambios .gbtn-ico { filter: grayscale(1); opacity: .45; }
+.gbtn-eliminar .gbtn-txt { color: var(--bad); }
+.gbtn-eliminar:hover { background: #fde4e2; }
+
+/* Campos compactos */
+.form-label { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .3px; margin-bottom: 5px; }
+.form-input { width: 100%; border: 1.5px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 13.5px; font-family: inherit; color: var(--ink); background: #fff; outline: none; min-height: 0; }
+.form-input:focus { border-color: var(--ice); outline: none; }
+.form-input:disabled { background: var(--panel-muted); color: var(--ink-soft); cursor: not-allowed; }
+.gm-pass, .gm-fila { display: flex; gap: 6px; align-items: center; }
+.gm-pass .form-input, .gm-fila .form-input { flex: 1 1 auto; min-width: 0; }
+.gm-ojo { background: #fff; border: 1.5px solid var(--border); border-radius: 8px; padding: 6px 9px; font-size: 14px; cursor: pointer; min-height: 0; color: var(--ink); }
+.gm-check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); text-transform: none; letter-spacing: 0; margin: 0; cursor: pointer; }
+.gm-check input { width: 15px; height: 15px; transform: none; margin: 0; accent-color: var(--navy-2); }
+
+/* Rol: botones sueltos */
+.toggle-seg { display: flex; gap: 8px; flex-wrap: nowrap; }
+.toggle-seg-btn { flex: 1 1 0; padding: 9px 8px; border: 1px solid var(--border); border-radius: 9px; background: #fff; cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; min-height: 0; }
+.toggle-seg-btn:hover { border-color: var(--ice); filter: none; }
+.toggle-seg-btn.activo { border-color: var(--ice); color: var(--navy); background: var(--ice-soft); }
+.toggle-seg-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+/* Datos a la izquierda, permisos a la derecha */
+.usuario-modal-grid { display: grid; grid-template-columns: 260px 1fr; gap: 34px; align-items: start; }
+.usuario-modal-campos { display: flex; flex-direction: column; gap: 16px; }
+.permisos-panel { min-width: 0; }
+.permisos-cabecera { margin-bottom: 12px; }
+.permisos-cabecera b { font-size: 14px; color: var(--ink); }
+.permisos-cabecera span { display: block; font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+.permisos-admin { font-size: 13px; background: var(--ice-soft); color: var(--navy); border-radius: 10px; padding: 12px 14px; font-weight: 600; }
+.permisos-columnas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.permisos-col { background: var(--panel-muted); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+.permisos-col h4 { margin: 0 0 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; color: var(--ink-soft); }
+.permiso-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); cursor: pointer; margin: 0; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.permiso-item:first-of-type { border-top: 0; }
+.permiso-item input { margin-top: 3px; width: 15px; height: 15px; flex: 0 0 auto; cursor: pointer; accent-color: var(--navy-2); transform: none; min-height: 0; }
+.permiso-item b { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink); }
+.permiso-item small { display: block; font-size: 11px; color: var(--ink-soft); line-height: 1.4; margin-top: 1px; padding-left: 26px; }
+.perm-ico { font-style: normal; font-size: 14px; width: 20px; text-align: center; flex: 0 0 auto; }
+.permiso-item input:disabled + span { opacity: .55; }
+@media (max-width: 1100px) { .permisos-columnas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Ventana pequeña (pedir contraseña, correo…) con el mismo estilo */
+.gm-mini .gm-title { margin-bottom: 2px; }
+.gm-mini .gm-sub { margin-bottom: 16px; }
+.gm-pie { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+/* Móvil: ventana a toda la pantalla, botones de la barra a lo ancho */
+@media (max-width: 860px) {
+  dialog#modal.modal-gidt { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; margin: 0; border-radius: 0; }
+  dialog#modal.modal-gidt .modal-body { max-height: 100dvh; height: 100%; padding: 0; }
+  .gm-head { flex-wrap: wrap; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; }
+  .gm-head-txt { flex: 1 1 100%; }
+  .gm-acciones { flex: 1 1 100%; }
+  .gm-acciones .gbtn-apilado { flex: 1 1 0; min-width: 0; padding-left: 4px; padding-right: 4px; }
+  .gm-cuerpo { padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+  .usuario-modal-grid { grid-template-columns: 1fr; gap: 22px; }
+  .permisos-columnas { grid-template-columns: 1fr; }
+  .form-input { font-size: 16px; padding: 10px 11px; }   /* iOS: sin zoom al tocar */
+  .gbtn, .toggle-seg-btn { min-height: 0; }
+  .toggle-seg-btn { flex: 1 1 0; }
+}
+
 /* En las ventanas comunes, --bg es el color oscuro de marca (en GIDT es el carbón) */
 .acerca-de-overlay, .actualizacion-overlay, .instalar-overlay { --bg: #0b3a5b; }
 
