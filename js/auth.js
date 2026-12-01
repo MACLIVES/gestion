@@ -27,7 +27,7 @@ async function start() {
   } catch (e) { fail(e); }
   if (!S.me || !S.me.activo) {
     app.innerHTML = `<div class="login-wrap"><div class="login-card">
-      <div class="brand"><img class="logo-img abre-acerca-de" src="icon-192.png" alt="MACLIVE"><div><div class="brand-name">${esc(EMP.nombre)}</div></div></div>
+      <div class="login-logo"><img class="logo-completo abre-acerca-de" src="logo-maclive.svg" alt="MACLIVE S.L. · Aire acondicionado" title="Acerca de"></div>
       <h2>Cuenta pendiente de activar</h2>
       <p class="muted">Tu usuario (${esc(S.session.user.email)}) está registrado pero un administrador tiene que activarlo.</p>
       <button class="btn-ghost btn-block" id="out">Salir</button></div></div>`;
@@ -41,7 +41,7 @@ async function start() {
 
 function renderLogin() {
   app.innerHTML = `<div class="login-wrap"><form class="login-card" id="login">
-    <div class="brand"><img class="logo-img abre-acerca-de" src="icon-192.png" alt="MACLIVE" title="Acerca de"><div><div class="brand-name">${esc(EMP.nombre)}</div><div class="brand-sub">${esc(EMP.subtitulo || '')}</div></div></div>
+    <div class="login-logo"><img class="logo-completo abre-acerca-de" src="logo-maclive.svg" alt="MACLIVE S.L. · Aire acondicionado" title="Acerca de"></div>
     <div class="field"><label>Email</label><input name="email" type="email" autocomplete="username" required></div>
     <div class="field"><label>Contraseña</label><input name="password" type="password" autocomplete="current-password" required></div>
     <button class="btn-block">Entrar</button>

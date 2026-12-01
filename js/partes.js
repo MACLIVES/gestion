@@ -50,8 +50,8 @@ async function viewParte(v, id) {
   const editable = tienePermiso('partes_validar') || (p.tecnico_id === S.me.id && ['borrador', 'firmado'].includes(p.estado));
 
   v.innerHTML = `<a class="back no-print" href="#/partes">← Partes</a>
-    <div class="print-only print-head"><div><div class="brand-name" style="font-size:1.4rem">${esc(EMP.nombre)}</div>
-      <div class="small">${esc([EMP.subtitulo, EMP.cif && 'CIF ' + EMP.cif].filter(Boolean).join(' · '))}</div>
+    <div class="print-only print-head"><div><img class="print-logo" src="logo-maclive.svg" alt="MACLIVE S.L. · Aire acondicionado">
+      ${EMP.cif ? `<div class="small">CIF ${esc(EMP.cif)}</div>` : ''}
       <div class="small">${esc([EMP.direccion, EMP.telefono, EMP.email].filter(Boolean).join(' · '))}</div></div>
       <div style="text-align:right"><div style="font-size:1.2rem;font-weight:800">PARTE DE TRABAJO</div><div>${esc(p.numero)}</div><div>${fDate(p.fecha)}</div></div></div>
     <div class="page-head no-print"><div><h1>Parte ${esc(p.numero)}</h1><div class="muted">${fDate(p.fecha)} · ${TIPOS_PARTE[p.tipo]} · ${esc(p.perfiles?.nombre)}</div></div>

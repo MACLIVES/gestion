@@ -4,7 +4,7 @@
   "description": "Avisos, averías, partes de trabajo y mantenimiento preventivo de climatización - MACLIVE",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b3a5b",
+  "background_color": "#ffffff",
   "theme_color": "#0b3a5b",
   "orientation": "any",
   "icons": [

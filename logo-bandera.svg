@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 26 296 228" role="img" aria-label="MACLIVE">
+  <defs>
+    <linearGradient id="gRojo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2404a"/><stop offset=".55" stop-color="#d81e2b"/><stop offset="1" stop-color="#a5101c"/></linearGradient>
+    <linearGradient id="gCeleste" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd8fb"/><stop offset=".5" stop-color="#35a9ea"/><stop offset="1" stop-color="#1679c4"/></linearGradient>
+    <linearGradient id="gAzul" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a7fd6"/><stop offset=".5" stop-color="#244fa8"/><stop offset="1" stop-color="#132f78"/></linearGradient>
+    <linearGradient id="gBrillo" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset=".45" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient></defs>
+  <g transform="translate(0 0)"><path d="M 52 96 C 94 66, 150 72, 190 86 C 232 100, 262 78, 302 34 L 289 84 C 254 118, 222 134, 182 126 C 142 117, 94 114, 44 140 Z" fill="url(#gRojo)"/><path d="M 58 102 C 98 77, 150 82, 188 94 C 228 106, 256 88, 292 50 L 290 59 C 256 94, 224 110, 186 103 C 146 94, 100 93, 56 114 Z" fill="url(#gBrillo)" opacity=".55"/></g>
+    <g transform="translate(-13 52)"><path d="M 52 96 C 94 66, 150 72, 190 86 C 232 100, 262 78, 302 34 L 289 84 C 254 118, 222 134, 182 126 C 142 117, 94 114, 44 140 Z" fill="url(#gCeleste)"/><path d="M 58 102 C 98 77, 150 82, 188 94 C 228 106, 256 88, 292 50 L 290 59 C 256 94, 224 110, 186 103 C 146 94, 100 93, 56 114 Z" fill="url(#gBrillo)" opacity=".55"/></g>
+    <g transform="translate(-26 104)"><path d="M 52 96 C 94 66, 150 72, 190 86 C 232 100, 262 78, 302 34 L 289 84 C 254 118, 222 134, 182 126 C 142 117, 94 114, 44 140 Z" fill="url(#gAzul)"/><path d="M 58 102 C 98 77, 150 82, 188 94 C 228 106, 256 88, 292 50 L 290 59 C 256 94, 224 110, 186 103 C 146 94, 100 93, 56 114 Z" fill="url(#gBrillo)" opacity=".55"/></g>
+</svg>

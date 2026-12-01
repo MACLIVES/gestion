@@ -14,7 +14,9 @@ const ASSETS_ESENCIALES = [
   './styles.css',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './logo-maclive.svg',
+  './logo-bandera.svg'
 ];
 
 self.addEventListener('install', (event) => {

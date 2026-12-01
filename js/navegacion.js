@@ -27,14 +27,14 @@ function renderShell() {
   ];
   app.innerHTML = `<div class="shell">
     <aside class="sidebar">
-      <div class="brand"><img class="logo-img abre-acerca-de" src="icon-192.png" alt="MACLIVE" title="Acerca de"><div><div class="brand-name">${esc(EMP.nombre)}</div><div class="brand-sub">${esc(EMP.subtitulo || '')}</div></div></div>
+      <div class="brand brand-logo"><img class="logo-completo abre-acerca-de" src="logo-maclive.svg" alt="MACLIVE S.L. · Aire acondicionado" title="Acerca de"></div>
       <nav class="nav">${links.map(([r, l, i, c]) => `<a href="#/${r}" data-r="${r}" class="${c || ''}">${icon(i)}<span>${l}</span></a>`).join('')}</nav>
       <div class="me"><div><b>${esc(S.me.nombre)}</b></div><div class="muted" style="color:#8fb3c9">${ROLES[S.me.rol]}</div>
         <button class="btn-sm btn-ghost" id="logout">Cerrar sesión</button>
         <div class="app-version" id="appVersionTag">${APP_VERSION_ACTUAL ? 'v' + esc(APP_VERSION_ACTUAL) : ''}</div></div>
     </aside>
     <div>
-      <div class="topbar"><img class="logo-img abre-acerca-de" src="icon-192.png" alt="MACLIVE" style="width:30px;height:30px"><div class="brand-name">${esc(EMP.nombre)} <span class="app-version-top">${APP_VERSION_ACTUAL ? 'v' + esc(APP_VERSION_ACTUAL) : ''}</span></div>
+      <div class="topbar"><div class="topbar-logo"><img class="logo-completo abre-acerca-de" src="logo-maclive.svg" alt="MACLIVE S.L. · Aire acondicionado" title="Acerca de"></div><span class="app-version-top">${APP_VERSION_ACTUAL ? 'v' + esc(APP_VERSION_ACTUAL) : ''}</span>
         <button class="mi-cuenta-btn" id="miCuenta" aria-label="Mi cuenta">${esc(iniciales(S.me.nombre))}</button></div>
       <main id="view"></main>
     </div></div>`;
@@ -47,7 +47,7 @@ function renderShell() {
     </div>
     <div class="list" style="margin-top:12px">
       ${tienePermiso('usuarios') ? `<a class="item" href="#/usuarios" data-close>${icon('users')}<div class="main"><div class="t">Usuarios</div><div class="s">Crear usuarios, roles y permisos</div></div></a>` : ''}
-      <a class="item abre-acerca-de" href="#" data-close><img src="icon-192.png" alt="" style="width:24px;height:24px;border-radius:6px"><div class="main"><div class="t">Acerca de MACLIVE</div><div class="s">${APP_VERSION_ACTUAL ? 'Versión ' + esc(APP_VERSION_ACTUAL) : ''}</div></div></a>
+      <a class="item abre-acerca-de" href="#" data-close><img src="logo-bandera.svg" alt="" style="width:26px;height:22px;object-fit:contain"><div class="main"><div class="t">Acerca de MACLIVE</div><div class="s">${APP_VERSION_ACTUAL ? 'Versión ' + esc(APP_VERSION_ACTUAL) : ''}</div></div></a>
     </div>
     <div class="actions"><button class="btn-ghost" data-close>Cerrar</button><button class="btn-danger" id="out2">Cerrar sesión</button></div>`, m => {
       $('#out2', m).onclick = () => { modal.close(); sb.auth.signOut(); };
