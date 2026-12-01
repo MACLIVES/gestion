@@ -152,22 +152,22 @@ async function exportarClientesExcel(btn) {
     h2.columns = [
       { header: 'Cliente', key: 'cliente', width: 34 }, { header: 'Instalación', key: 'nombre', width: 28 },
       { header: 'Dirección', key: 'direccion', width: 34 }, { header: 'Población', key: 'poblacion', width: 16 },
-      { header: 'CP', key: 'cp', width: 8 }, { header: 'Contacto', key: 'contacto', width: 22 },
+      { header: 'CP', key: 'cp', width: 8 }, { header: 'Provincia', key: 'provincia', width: 14 }, { header: 'Contacto', key: 'contacto', width: 22 },
       { header: 'Teléfono', key: 'telefono', width: 14 }, { header: 'Equipos', key: 'neq', width: 10 },
       { header: 'Acceso / observaciones', key: 'acceso', width: 40 }
     ];
     inst.slice().sort((a, b) => (cliPorId[a.cliente_id]?.nombre || '').localeCompare(cliPorId[b.cliente_id]?.nombre || '') || a.nombre.localeCompare(b.nombre))
       .forEach(i => h2.addRow({
         cliente: cliPorId[i.cliente_id]?.nombre || '', nombre: i.nombre, direccion: i.direccion || '', poblacion: i.poblacion || '',
-        cp: i.cp || '', contacto: i.contacto || '', telefono: i.telefono || '', neq: (eqPorInst[i.id] || []).length, acceso: i.acceso || ''
+        cp: i.cp || '', provincia: i.provincia || '', contacto: i.contacto || '', telefono: i.telefono || '', neq: (eqPorInst[i.id] || []).length, acceso: i.acceso || ''
       }));
-    estilo(h2, 'I');
+    estilo(h2, 'J');
 
     const h3 = wb.addWorksheet('Equipos');
     h3.columns = [
       { header: 'Cliente', key: 'cliente', width: 30 }, { header: 'Instalación', key: 'inst', width: 24 },
       { header: 'Tipo', key: 'tipo', width: 14 }, { header: 'Marca', key: 'marca', width: 16 }, { header: 'Modelo', key: 'modelo', width: 18 },
-      { header: 'Nº de serie', key: 'serie', width: 18 }, { header: 'Ubicación', key: 'ubicacion', width: 20 },
+      { header: 'Nº de serie', key: 'serie', width: 18 }, { header: 'Situado en', key: 'ubicacion', width: 20 },
       { header: 'Potencia (kW)', key: 'kw', width: 13 }, { header: 'Refrigerante', key: 'gas', width: 13 }, { header: 'Carga (kg)', key: 'kg', width: 11 },
       { header: 'Instalado', key: 'fi', width: 12, style: { numFmt: 'dd/mm/yyyy' } }, { header: 'Garantía hasta', key: 'gar', width: 14, style: { numFmt: 'dd/mm/yyyy' } },
       { header: 'Notas', key: 'notas', width: 30 }
@@ -240,9 +240,6 @@ async function viewCliente(v, id) {
   const dir = [c.direccion, c.cp, c.poblacion].filter(Boolean).join(', ');
   const hoy = today();
   const proxRev = k => (k.revisiones || []).filter(r => ['pendiente', 'programada'].includes(r.estado)).map(r => r.fecha_prevista).sort()[0];
-  const garantia = e => !e.garantia_hasta ? '' : e.garantia_hasta >= hoy
-    ? `<span class="badge-estado activo" title="Hasta ${fDate(e.garantia_hasta)}"><i></i>En garantía</span>`
-    : `<span class="badge-estado inactivo" title="Terminó el ${fDate(e.garantia_hasta)}"><i></i>Sin garantía</span>`;
   const nEqTxt = n => `${n} equipo${n === 1 ? '' : 's'}`;
 
   v.innerHTML = `<a class="back" href="#/clientes">← Clientes</a>
@@ -301,26 +298,27 @@ async function viewCliente(v, id) {
     </div>
 
     <div class="card usr-card cli-inst">
-      <div class="cli-bloque-t cli-pad">🏠 Instalaciones y equipos <span class="usr-num">${inst.length} · ${nEqTxt(nEq)}</span>
+      <div class="cli-bloque-t cli-pad">🏠 Instalaciones <span class="usr-num">${inst.length}</span>
         ${puedeCli ? '<button class="gbtn gbtn-mini" id="ni">➕ Instalación</button>' : ''}</div>
-      ${inst.length ? `<div class="usr-tabla-wrap"><table class="tabla-usuarios tabla-equipos">
-        <thead><tr><th>Equipo</th><th>Ubicación</th><th>Gas</th><th class="eq-col-serie">Nº serie</th><th class="eq-col-fecha">Instalado</th><th>Garantía</th><th></th></tr></thead>
-        <tbody>${inst.map(i => `
-          <tr class="fila-inst"><td colspan="6">
-              <div class="inst-t">📍 ${esc(i.nombre)} <span class="usr-num">${nEqTxt((i.equipos || []).length)}</span></div>
-              <div class="usr-tel">${esc([i.direccion, i.poblacion].filter(Boolean).join(', ') || 'Sin dirección')}${i.contacto ? ' · ' + esc(i.contacto) : ''}${i.telefono ? ' · ' + esc(i.telefono) : ''}${i.acceso ? ' · 🔑 ' + esc(i.acceso) : ''}</div></td>
-            <td class="usr-acc"><div class="usr-acciones">
-              ${puedeCli ? `<button type="button" class="usr-ico editar" data-ei="${i.id}" title="Editar instalación" aria-label="Editar instalación">${USR_ICO.editar}</button>` : ''}
-              <button type="button" class="usr-ico activar" data-ne="${i.id}" title="Añadir equipo" aria-label="Añadir equipo">${USR_ICO.mas}</button></div></td></tr>
-          ${(i.equipos || []).map(e => `<tr class="fila-eq">
-            <td><b>${esc(e.tipo)}</b> ${esc([e.marca, e.modelo].filter(Boolean).join(' '))}${e.potencia_kw ? ` <span class="usr-tel">· ${e.potencia_kw} kW</span>` : ''}</td>
-            <td class="usr-perm${e.ubicacion ? '' : ' td-vacia'}">${esc(e.ubicacion || '—')}</td>
-            <td class="usr-perm${e.refrigerante || e.carga_kg ? '' : ' td-vacia'}">${esc(e.refrigerante || '—')}${e.carga_kg ? ' · ' + e.carga_kg + ' kg' : ''}</td>
-            <td class="eq-col-serie usr-usuario">${esc(e.num_serie || '—')}</td>
-            <td class="eq-col-fecha usr-perm">${fDate(e.fecha_instalacion)}</td>
-            <td class="${e.garantia_hasta ? '' : 'td-vacia'}">${garantia(e) || '<span class="muted small">—</span>'}</td>
-            <td class="usr-acc">${puedeCli ? `<button type="button" class="usr-ico editar" data-ee="${e.id}" title="Editar equipo" aria-label="Editar equipo">${USR_ICO.editar}</button>` : ''}</td></tr>`).join('')
-            || '<tr class="fila-eq"><td colspan="7" class="cli-sin-eq">Sin equipos registrados en esta instalación</td></tr>'}`).join('')}
+      ${inst.length ? `
+      <div class="usr-filtros inst-filtros"><div class="usr-buscar"><span aria-hidden="true">🔍</span>
+        <input class="form-input" id="fInstTxt" type="search" placeholder="Buscar instalación por nombre, dirección, población o provincia"></div></div>
+      <div class="usr-tabla-wrap"><table class="tabla-usuarios tabla-inst">
+        <thead><tr><th>Instalación</th><th>Dirección</th><th>Población</th><th class="inst-col-prov">Provincia</th><th class="num">Equipos</th><th></th></tr></thead>
+        <tbody>${inst.map(i => {
+          const n = (i.equipos || []).length;
+          const pob = [i.cp, i.poblacion].filter(Boolean).join(' ');
+          return `<tr class="fila-click" data-inst="${i.id}" data-busca="${esc(sinTildes([i.nombre, i.direccion, i.poblacion, i.cp, i.provincia, i.contacto].join(' ')))}">
+            <td data-label="Nombre"><b>📍 ${esc(i.nombre)}</b>${i.contacto || i.telefono ? `<div class="usr-tel">${esc([i.contacto, i.telefono].filter(Boolean).join(' · '))}</div>` : ''}</td>
+            <td class="usr-perm inst-dir">${esc(i.direccion || '—')}</td>
+            <td class="usr-perm">${esc(pob || '—')}</td>
+            <td class="usr-perm inst-col-prov">${esc(i.provincia || '—')}</td>
+            <td class="num"><span class="inst-neq${n ? '' : ' cero'}">${n}</span></td>
+            <td class="usr-acc"><span class="inst-flecha" aria-hidden="true">›</span></td>
+            <td class="usr-movil"><span>${esc([i.direccion, pob, i.provincia].filter(Boolean).join(', ') || 'Sin dirección')}</span>
+              <span class="muted">❄️ ${nEqTxt(n)}</span></td></tr>`;
+        }).join('')}
+          <tr class="inst-sin-res" hidden><td colspan="6" class="usr-vacio">Ninguna instalación coincide con la búsqueda.</td></tr>
         </tbody></table></div>` : '<div class="cli-vacio">Sin instalaciones</div>'}
     </div>
 
@@ -345,9 +343,115 @@ async function viewCliente(v, id) {
   if ($('#nav')) $('#nav').onclick = () => avisoForm({}, { cliente_id: id });
   if ($('#nct')) $('#nct').onclick = () => contratoForm({}, { cliente_id: id });
   if ($('#ni')) $('#ni').onclick = () => instalacionForm({ cliente_id: id, poblacion: c.poblacion });
-  $$('[data-ei]').forEach(b => b.onclick = () => instalacionForm(inst.find(i => i.id === b.dataset.ei)));
-  $$('[data-ne]').forEach(b => b.onclick = () => equipoForm({ instalacion_id: b.dataset.ne }, () => route()));
-  $$('[data-ee]').forEach(b => b.onclick = () => equipoForm(inst.flatMap(i => i.equipos).find(e => e.id === b.dataset.ee), () => route()));
+  $$('[data-inst]').forEach(tr => tr.onclick = () => { location.hash = '#/instalacion/' + tr.dataset.inst; });
+  if ($('#fInstTxt')) $('#fInstTxt').oninput = e => {
+    const t = sinTildes(e.target.value.trim()); let n = 0;
+    $$('[data-inst]').forEach(tr => { const ok = !t || tr.dataset.busca.includes(t); tr.hidden = !ok; if (ok) n++; });
+    $('.inst-sin-res').hidden = n > 0;
+  };
+  $$('[data-k]').forEach(tr => tr.onclick = () => { location.hash = '#/contrato/' + tr.dataset.k; });
+  $$('[data-av]').forEach(tr => tr.onclick = () => { location.hash = '#/aviso/' + tr.dataset.av; });
+  $$('[data-pt]').forEach(tr => tr.onclick = () => { location.hash = '#/parte/' + tr.dataset.pt; });
+}
+
+// Ficha de una instalación: datos, equipos, contratos y últimos avisos/partes
+async function viewInstalacion(v, id) {
+  const [i, contratos, avisos, partes] = await Promise.all([
+    q(sb.from('instalaciones').select('*,clientes(id,nombre,tipo),equipos(*)').eq('id', id).single()),
+    q(sb.from('contratos').select('id,referencia,periodicidad_meses,activo,revisiones(fecha_prevista,estado)').eq('instalacion_id', id)),
+    q(sb.from('avisos').select('id,numero,titulo,estado,prioridad,creado_en,tecnico:perfiles!avisos_tecnico_id_fkey(nombre)').eq('instalacion_id', id).order('creado_en', { ascending: false }).limit(8)),
+    q(sb.from('partes').select('id,numero,fecha,estado,tipo,horas,perfiles!partes_tecnico_id_fkey(nombre)').eq('instalacion_id', id).order('fecha', { ascending: false }).limit(8))
+  ]);
+  const puedeCli = tienePermiso('clientes_gestionar');
+  const equipos = (i.equipos || []).slice().sort((a, b) => (a.tipo || '').localeCompare(b.tipo || '') || (a.ubicacion || '').localeCompare(b.ubicacion || ''));
+  const cli = i.clientes || {};
+  const hoy = today();
+  const dir = [i.direccion, [i.cp, i.poblacion].filter(Boolean).join(' '), i.provincia].filter(Boolean).join(', ');
+  const proxRev = k => (k.revisiones || []).filter(r => ['pendiente', 'programada'].includes(r.estado)).map(r => r.fecha_prevista).sort()[0];
+  const garantia = e => !e.garantia_hasta ? '<span class="muted small">—</span>' : e.garantia_hasta >= hoy
+    ? `<span class="badge-estado activo" title="Hasta ${fDate(e.garantia_hasta)}"><i></i>En garantía</span>`
+    : `<span class="badge-estado inactivo" title="Terminó el ${fDate(e.garantia_hasta)}"><i></i>Sin garantía</span>`;
+
+  v.innerHTML = `<a class="back" href="#/cliente/${cli.id}">← ${esc(cli.nombre || 'Cliente')}</a>
+    <div class="cli-hero card">
+      <div class="cli-avatar inst-avatar">📍</div>
+      <div class="cli-hero-txt">
+        <h1>${esc(i.nombre)}</h1>
+        <div class="cli-hero-badges">
+          <a class="badge-tipo t-${cli.tipo}" href="#/cliente/${cli.id}">🏢 ${esc(cli.nombre || '')}</a>
+          <span class="usr-tel">${esc(dir || 'Sin dirección')}</span>
+        </div>
+        <div class="cli-rapidos">
+          ${i.telefono ? `<a class="gbtn gbtn-mini" href="tel:${esc(i.telefono)}">📞 Llamar</a>` : ''}
+          ${dir ? `<a class="gbtn gbtn-mini" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dir)}">📍 Cómo llegar</a>` : ''}
+        </div>
+      </div>
+      <div class="cli-hero-acc">
+        ${puedeCli ? '<button class="gbtn" id="edI">✏️ Editar</button>' : ''}
+        ${tienePermiso('avisos_gestionar') ? '<button class="gbtn gbtn-naranja" id="navI">➕ Aviso</button>' : ''}
+      </div>
+    </div>
+
+    <div class="cli-grid">
+      <div class="card cli-bloque">
+        <div class="cli-bloque-t">📇 Datos de la instalación</div>
+        <div class="cli-datos">
+          <div><span>Dirección</span><b>${esc(i.direccion || '—')}</b></div>
+          <div><span>Población</span><b>${esc([i.cp, i.poblacion].filter(Boolean).join(' ') || '—')}</b></div>
+          <div><span>Provincia</span><b>${esc(i.provincia || '—')}</b></div>
+          <div><span>Contacto en el sitio</span><b>${esc(i.contacto || '—')}</b></div>
+          <div><span>Teléfono</span><b>${i.telefono ? `<a href="tel:${esc(i.telefono)}">${esc(i.telefono)}</a>` : '—'}</b></div>
+        </div>
+        ${i.acceso ? `<div class="cli-notas">🔑 ${esc(i.acceso)}</div>` : ''}
+      </div>
+      <div class="card cli-bloque">
+        <div class="cli-bloque-t">📅 Contratos de mantenimiento</div>
+        ${contratos.length ? `<table class="tabla-usuarios tabla-mini"><tbody>${contratos.map(k => {
+          const px = proxRev(k);
+          return `<tr class="fila-click" data-k="${k.id}"><td><b>${esc(k.referencia || 'Contrato')}</b><div class="usr-tel">Cada ${k.periodicidad_meses} meses</div></td>
+            <td class="usr-perm">${px ? `Próxima revisión<br><b class="${px < hoy ? 'txt-vencida' : ''}">${fDate(px)}</b>` : '—'}</td>
+            <td class="ta-r">${k.activo ? '<span class="badge-estado activo"><i></i>Activo</span>' : '<span class="badge-estado inactivo"><i></i>Inactivo</span>'}</td></tr>`;
+        }).join('')}</tbody></table>` : '<div class="cli-vacio">Sin contrato de mantenimiento</div>'}
+      </div>
+    </div>
+
+    <div class="card usr-card cli-inst">
+      <div class="cli-bloque-t cli-pad">❄️ Equipos <span class="usr-num">${equipos.length}</span>
+        ${puedeCli ? '<button class="gbtn gbtn-mini" id="neI">➕ Equipo</button>' : ''}</div>
+      ${equipos.length ? `<div class="usr-tabla-wrap"><table class="tabla-usuarios tabla-eqs">
+        <thead><tr><th>Equipo</th><th title="Dónde está el equipo dentro de la instalación">Situado en</th><th class="eq-col-serie">Nº de serie</th><th class="eq-col-gas">Gas</th><th>Garantía</th><th></th></tr></thead>
+        <tbody>${equipos.map(e => `<tr>
+          <td data-label="Nombre"><b>${esc(e.tipo)}</b> ${esc([e.marca, e.modelo].filter(Boolean).join(' '))}${e.potencia_kw ? ` <span class="usr-tel">· ${e.potencia_kw} kW</span>` : ''}</td>
+          <td class="usr-perm">${esc(e.ubicacion || '—')}</td>
+          <td class="usr-usuario eq-col-serie">${esc(e.num_serie || '—')}</td>
+          <td class="usr-perm eq-col-gas">${esc(e.refrigerante || '—')}${e.carga_kg ? ' · ' + e.carga_kg + ' kg' : ''}</td>
+          <td>${garantia(e)}</td>
+          <td class="usr-acc">${puedeCli ? `<button type="button" class="usr-ico editar" data-ee="${e.id}" title="Editar equipo" aria-label="Editar equipo">${USR_ICO.editar}</button>` : ''}</td>
+          <td class="usr-movil"><span>${esc([e.ubicacion, e.num_serie ? 'Nº ' + e.num_serie : '', e.refrigerante].filter(Boolean).join(' · ') || '—')}</span></td></tr>`).join('')}
+        </tbody></table></div>` : '<div class="cli-vacio">Sin equipos registrados</div>'}
+    </div>
+
+    <div class="cli-grid">
+      <div class="card usr-card">
+        <div class="cli-bloque-t cli-pad">⚠️ Últimos avisos</div>
+        ${avisos.length ? `<table class="tabla-usuarios tabla-mini"><tbody>${avisos.map(a => `
+          <tr class="fila-click" data-av="${a.id}"><td><b>${esc(a.titulo)}</b><div class="usr-tel">${esc(a.numero)} · ${fDate(a.creado_en)}${a.tecnico ? ' · 👷 ' + esc(a.tecnico.nombre) : ''}</div></td>
+            <td class="ta-r">${badge(a.prioridad, PRIORIDADES, 'p-')} ${badge(a.estado, ESTADOS_AVISO)}</td></tr>`).join('')}</tbody></table>`
+          : '<div class="cli-vacio">Sin avisos</div>'}
+      </div>
+      <div class="card usr-card">
+        <div class="cli-bloque-t cli-pad">📄 Últimos partes</div>
+        ${partes.length ? `<table class="tabla-usuarios tabla-mini"><tbody>${partes.map(p => `
+          <tr class="fila-click" data-pt="${p.id}"><td><b>${esc(p.numero)}</b> <span class="usr-tel">· ${esc(TIPOS_PARTE[p.tipo] || p.tipo)}</span><div class="usr-tel">${fDate(p.fecha)}${p.perfiles ? ' · 👷 ' + esc(p.perfiles.nombre) : ''}${p.horas ? ' · ' + p.horas + ' h' : ''}</div></td>
+            <td class="ta-r">${badge(p.estado, ESTADOS_PARTE)}</td></tr>`).join('')}</tbody></table>`
+          : '<div class="cli-vacio">Sin partes</div>'}
+      </div>
+    </div>`;
+
+  if ($('#edI')) $('#edI').onclick = () => instalacionForm(i);
+  if ($('#navI')) $('#navI').onclick = () => avisoForm({}, { cliente_id: cli.id, instalacion_id: id });
+  if ($('#neI')) $('#neI').onclick = () => equipoForm({ instalacion_id: id }, () => route());
+  $$('[data-ee]').forEach(b => b.onclick = () => equipoForm(equipos.find(e => e.id === b.dataset.ee), () => route()));
   $$('[data-k]').forEach(tr => tr.onclick = () => { location.hash = '#/contrato/' + tr.dataset.k; });
   $$('[data-av]').forEach(tr => tr.onclick = () => { location.hash = '#/aviso/' + tr.dataset.av; });
   $$('[data-pt]').forEach(tr => tr.onclick = () => { location.hash = '#/parte/' + tr.dataset.pt; });
@@ -360,6 +464,7 @@ function instalacionForm(i = {}) {
       <div class="field"><label>Dirección</label><input name="direccion" value="${esc(i.direccion)}"></div>
       <div class="row row-2"><div class="field"><label>Población</label><input name="poblacion" value="${esc(i.poblacion ?? 'Málaga')}"></div>
         <div class="field"><label>CP</label><input name="cp" value="${esc(i.cp)}"></div></div>
+      <div class="field"><label>Provincia</label><input name="provincia" value="${esc(i.provincia ?? 'Málaga')}"></div>
       <div class="row"><div class="field"><label>Contacto en sitio</label><input name="contacto" value="${esc(i.contacto)}"></div>
         <div class="field"><label>Teléfono</label><input name="telefono" type="tel" value="${esc(i.telefono)}"></div></div>
       <div class="field"><label>Acceso / horarios / observaciones</label><textarea name="acceso">${esc(i.acceso)}</textarea></div>
@@ -377,7 +482,7 @@ function instalacionForm(i = {}) {
     };
     if ($('#del', m)) $('#del', m).onclick = async () => {
       if (!(await confirmar('¿Eliminar la instalación y todos sus equipos?'))) return;
-      try { await q(sb.from('instalaciones').delete().eq('id', i.id)); toast('Instalación eliminada'); route(); } catch (err) { fail(err); }
+      try { await q(sb.from('instalaciones').delete().eq('id', i.id)); modal.close(); toast('Instalación eliminada'); if (location.hash.startsWith('#/instalacion/')) location.hash = '#/cliente/' + i.cliente_id; else route(); } catch (err) { fail(err); }
     };
   });
 }
@@ -386,7 +491,7 @@ function equipoForm(e = {}, onSaved) {
   openModal(`<h2>${e.id ? 'Editar equipo' : 'Nuevo equipo'}</h2>
     <form id="feq">
       <div class="row"><div class="field"><label>Tipo *</label><select name="tipo" required>${optsArr(TIPOS_EQUIPO, e.tipo || 'split')}</select></div>
-        <div class="field"><label>Ubicación</label><input name="ubicacion" value="${esc(e.ubicacion)}" placeholder="Ej.: Sala reuniones, cubierta"></div></div>
+        <div class="field"><label>Situado en</label><input name="ubicacion" value="${esc(e.ubicacion)}" placeholder="Dónde está dentro de la instalación: cubierta, sala de reuniones…"></div></div>
       <div class="row"><div class="field"><label>Marca</label><input name="marca" value="${esc(e.marca)}" list="marcas"></div>
         <div class="field"><label>Modelo</label><input name="modelo" value="${esc(e.modelo)}"></div></div>
       <datalist id="marcas">${['Daikin', 'Mitsubishi Electric', 'Fujitsu', 'LG', 'Samsung', 'Panasonic', 'Toshiba', 'Hitachi', 'Carrier', 'Gree', 'Haier', 'Midea', 'Hisense', 'Baxi', 'Saunier Duval', 'Ferroli', 'Vaillant'].map(m => `<option value="${m}">`).join('')}</datalist>

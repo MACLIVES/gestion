@@ -70,6 +70,7 @@ const rutas = () => ({
   contrato: viewContrato,
   clientes: viewClientes,
   cliente: viewCliente,
+  instalacion: viewInstalacion,
   usuarios: viewUsuarios
 });
 
@@ -84,7 +85,7 @@ async function route() {
   const r = parseHash();
   const fn = rutas()[r.name] || viewPanel;
   const top = r.name.split('-')[0];
-  const navKey = { aviso: 'avisos', parte: 'partes', contrato: 'preventivos', cliente: 'clientes' }[top] || top;
+  const navKey = { aviso: 'avisos', parte: 'partes', contrato: 'preventivos', cliente: 'clientes', instalacion: 'clientes' }[top] || top;
   $$('.nav a').forEach(a => a.classList.toggle('active', a.dataset.r === navKey));
   const view = $('#view');
   if (!view) return;

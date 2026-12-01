@@ -445,7 +445,7 @@ td.usr-movil { display: none; }
 .badge-estado.inactivo { color: var(--ink-soft); }
 .badge-estado i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .usr-acciones { display: inline-flex; gap: 6px; }
-.usr-ico { width: 32px; height: 32px; min-height: 0; border-radius: 8px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: #fff; }
+.usr-ico { width: 32px; height: 32px; min-width: 32px; flex: 0 0 32px; min-height: 0; border-radius: 8px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: #fff; }
 .usr-ico:hover { filter: none; }
 .usr-ico.editar { color: #1d6fd6; }
 .usr-ico.editar:hover { background: #e6f0fe; border-color: #bbd3fa; }
@@ -558,16 +558,17 @@ table.tabla-usuarios.tabla-mini td { padding: 9px 16px; }
 .ta-r { text-align: right; white-space: nowrap; }
 .txt-vencida { color: var(--grave); }
 
-/* Ficha: instalaciones y equipos */
-table.tabla-equipos tr.fila-inst td { background: #f4f8fb; border-top: 1px solid var(--border); padding-top: 10px; padding-bottom: 10px; }
-table.tabla-equipos tbody tr.fila-inst:hover { background: transparent; }
-table.tabla-equipos tbody tr.fila-inst:first-child td { border-top: 0; }
-.inst-t { font-weight: 700; font-size: 14px; color: var(--navy); }
-table.tabla-equipos tr.fila-eq td:first-child { padding-left: 34px; position: relative; }
-table.tabla-equipos tr.fila-eq td:first-child::before { content: ""; position: absolute; left: 18px; top: 50%; width: 9px; height: 1px; background: #b9c6d2; }
-.cli-sin-eq { color: var(--ink-soft); font-size: 12.5px; font-style: italic; }
-@media (max-width: 1150px) { .eq-col-fecha { display: none; } }
-@media (max-width: 1000px) { .eq-col-serie { display: none; } }
+/* Ficha: lista de instalaciones y equipos de una instalación */
+.inst-filtros { padding: 10px 16px; }
+.inst-neq { display: inline-block; min-width: 26px; padding: 2px 8px; border-radius: 99px; background: var(--ice-soft); color: var(--navy); font-weight: 800; font-size: 12.5px; }
+.inst-neq.cero { background: var(--panel-muted); color: var(--ink-soft); }
+.inst-flecha { font-size: 22px; line-height: 1; color: #9aa8b5; padding: 0 4px; }
+table.tabla-inst tr.fila-click:hover .inst-flecha { color: var(--navy-2); }
+table.tabla-inst td.inst-dir { white-space: normal; }
+.inst-avatar { font-size: 28px; }
+.cli-hero-badges a.badge-tipo { text-decoration: none; }
+@media (max-width: 1150px) { .eq-col-gas { display: none; } }
+@media (max-width: 1000px) { .eq-col-serie, .inst-col-prov { display: none; } }
 @media (max-width: 1100px) { .cli-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* Móvil */
@@ -592,7 +593,6 @@ table.tabla-equipos tr.fila-eq td:first-child::before { content: ""; position: a
   .cli-bloque-t { flex-wrap: wrap; }
   .cli-bloque-t .usr-num { white-space: nowrap; }
   .cli-bloque-t .gbtn { white-space: nowrap; }
-  table.tabla-usuarios.tabla-equipos tr.fila-eq td.td-vacia { display: none; }
   .cli-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
   .cli-inst { margin-bottom: 10px; }
   .cli-datos { grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 12px 14px; }
@@ -603,20 +603,9 @@ table.tabla-equipos tr.fila-eq td:first-child::before { content: ""; position: a
   table.tabla-usuarios.tabla-mini td:first-child { flex: 1 1 auto; min-width: 0; }
   table.tabla-usuarios.tabla-mini td.usr-perm { white-space: normal; text-align: right; font-size: 11.5px; line-height: 1.3; }
   table.tabla-usuarios.tabla-mini td.ta-r { white-space: normal; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-  /* Instalaciones y equipos */
-  table.tabla-usuarios.tabla-equipos tr.fila-inst { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nom acc"; background: #f4f8fb; padding: 10px 12px; }
-  table.tabla-usuarios.tabla-equipos tr.fila-inst td { display: block; background: transparent; border: 0; padding: 0; }
-  table.tabla-usuarios.tabla-equipos tr.fila-inst td:first-child { grid-area: nom; }
-  table.tabla-usuarios.tabla-equipos tr.fila-inst td.usr-acc { display: flex; grid-area: acc; align-items: center; }
-  table.tabla-usuarios.tabla-equipos tr.fila-eq { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 9px 12px 9px 26px; position: relative; }
-  table.tabla-usuarios.tabla-equipos tr.fila-eq::before { content: ""; position: absolute; left: 12px; top: 19px; width: 8px; height: 1px; background: #b9c6d2; }
-  table.tabla-usuarios.tabla-equipos tr.fila-eq td { display: block; padding: 0; border: 0; font-size: 12px; }
-  table.tabla-usuarios.tabla-equipos tr.fila-eq td:first-child { flex: 1 1 calc(100% - 50px); order: 0; padding-left: 0; font-size: 13.5px; }
-  table.tabla-usuarios.tabla-equipos tr.fila-eq td:first-child::before { display: none; }
-  table.tabla-usuarios.tabla-equipos tr.fila-eq td.usr-acc { order: 1; width: auto; }
-  table.tabla-usuarios.tabla-equipos tr.fila-eq td:not(:first-child):not(.usr-acc) { order: 2; }
-  table.tabla-usuarios.tabla-equipos tr.fila-eq td.eq-col-serie, table.tabla-usuarios.tabla-equipos tr.fila-eq td.eq-col-fecha { display: none; }
-  table.tabla-usuarios.tabla-equipos tr.fila-eq td.cli-sin-eq { flex-basis: 100%; }
+  .inst-filtros { padding: 10px 12px; }
+  table.tabla-usuarios.tabla-inst td.usr-movil, table.tabla-usuarios.tabla-eqs td.usr-movil { flex-direction: column; align-items: flex-start; gap: 1px; font-size: 12px; }
+  table.tabla-usuarios tr[hidden] { display: none; }
 }
 
 /* =====================================================================
