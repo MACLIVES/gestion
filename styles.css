@@ -219,9 +219,9 @@ dialog#modal::backdrop { background: rgba(10,30,45,.45); }
 /* Logo de MACLIVE (SVG vectorial: nítido a cualquier tamaño) */
 .logo-completo { display: block; width: 100%; height: auto; }
 .login-logo { margin: 0 auto 24px; max-width: 290px; }
-.brand.brand-logo { background: #fff; border-radius: 12px; padding: 10px 12px; margin: 0 2px 18px; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
-.topbar-logo { background: #fff; border-radius: 9px; padding: 4px 9px; height: 38px; display: flex; align-items: center; }
-.topbar-logo .logo-completo { height: 30px; width: auto; }
+.brand.brand-logo { padding: 6px 6px 22px; }
+.topbar-logo { height: 38px; display: flex; align-items: center; }
+.topbar-logo .logo-completo { height: 36px; width: auto; }
 .topbar .app-version-top { flex: 1; color: #fff; }
 .print-logo { height: 62px; width: auto; display: block; margin-bottom: 4px; }
 .login-version { text-align: right; font: 600 11px/1 var(--font-mono); color: var(--muted); margin-top: 14px; }

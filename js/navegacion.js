@@ -27,14 +27,14 @@ function renderShell() {
   ];
   app.innerHTML = `<div class="shell">
     <aside class="sidebar">
-      <div class="brand brand-logo"><img class="logo-completo abre-acerca-de" src="logo-maclive.svg" alt="MACLIVE S.L. · Aire acondicionado" title="Acerca de"></div>
+      <div class="brand brand-logo"><img class="logo-completo abre-acerca-de" src="logo-maclive-oscuro.svg" alt="MACLIVE S.L. · Aire acondicionado" title="Acerca de"></div>
       <nav class="nav">${links.map(([r, l, i, c]) => `<a href="#/${r}" data-r="${r}" class="${c || ''}">${icon(i)}<span>${l}</span></a>`).join('')}</nav>
       <div class="me"><div><b>${esc(S.me.nombre)}</b></div><div class="muted" style="color:#8fb3c9">${ROLES[S.me.rol]}</div>
         <button class="btn-sm btn-ghost" id="logout">Cerrar sesión</button>
         <div class="app-version" id="appVersionTag">${APP_VERSION_ACTUAL ? 'v' + esc(APP_VERSION_ACTUAL) : ''}</div></div>
     </aside>
     <div>
-      <div class="topbar"><div class="topbar-logo"><img class="logo-completo abre-acerca-de" src="logo-maclive.svg" alt="MACLIVE S.L. · Aire acondicionado" title="Acerca de"></div><span class="app-version-top">${APP_VERSION_ACTUAL ? 'v' + esc(APP_VERSION_ACTUAL) : ''}</span>
+      <div class="topbar"><div class="topbar-logo"><img class="logo-completo abre-acerca-de" src="logo-maclive-oscuro.svg" alt="MACLIVE S.L. · Aire acondicionado" title="Acerca de"></div><span class="app-version-top">${APP_VERSION_ACTUAL ? 'v' + esc(APP_VERSION_ACTUAL) : ''}</span>
         <button class="mi-cuenta-btn" id="miCuenta" aria-label="Mi cuenta">${esc(iniciales(S.me.nombre))}</button></div>
       <main id="view"></main>
     </div></div>`;

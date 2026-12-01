@@ -16,6 +16,7 @@ const ASSETS_ESENCIALES = [
   './icon-192.png',
   './icon-512.png',
   './logo-maclive.svg',
+  './logo-maclive-oscuro.svg',
   './logo-bandera.svg'
 ];
 
