@@ -9,8 +9,6 @@ const modal = document.getElementById('modal');
 const esc = v => (v ?? '').toString().replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-const isOficina = () => S.me && ['admin', 'oficina'].includes(S.me.rol);
-const isAdmin = () => S.me && S.me.rol === 'admin';
 const today = () => new Date().toISOString().slice(0, 10);
 
 function fDate(d) {

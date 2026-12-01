@@ -5,11 +5,11 @@
 
 async function viewPartes(v, _id, params) {
   const st = { estado: params.get('estado') || '', tecnico: '', desde: '', hasta: '' };
-  const tecnicos = isOficina() ? await tecnicosList() : [];
+  const tecnicos = tienePermiso('partes_ver_todos') ? await tecnicosList() : [];
   v.innerHTML = `<div class="page-head"><h1>Partes de trabajo</h1><a class="btn btn-ice" href="#/parte-editar">+ Nuevo parte</a></div>
     <div class="filters">
       <select id="fest">${opts(ESTADOS_PARTE, st.estado, 'Todos los estados')}</select>
-      ${isOficina() ? `<select id="ftec">${optsRows(tecnicos, '', 'Todos los técnicos')}</select>` : ''}
+      ${tienePermiso('partes_ver_todos') ? `<select id="ftec">${optsRows(tecnicos, '', 'Todos los técnicos')}</select>` : ''}
       <input type="date" id="fdes" title="Desde"><input type="date" id="fhas" title="Hasta">
     </div>
     <div class="card"><div class="list" id="lst"></div></div>`;
@@ -47,7 +47,7 @@ async function viewParte(v, id) {
   ]);
   const [firmaUrl, fotoUrls] = await Promise.all([p.firma_url ? signedUrl(p.firma_url) : null, signedUrls(fotos.map(f => f.ruta))]);
   const c = p.clientes, inst = p.instalaciones, eq = p.equipos;
-  const editable = isOficina() || ['borrador', 'firmado'].includes(p.estado);
+  const editable = tienePermiso('partes_validar') || (p.tecnico_id === S.me.id && ['borrador', 'firmado'].includes(p.estado));
 
   v.innerHTML = `<a class="back no-print" href="#/partes">← Partes</a>
     <div class="print-only print-head"><div><div class="brand-name" style="font-size:1.4rem">${esc(EMP.nombre)}</div>
@@ -59,9 +59,9 @@ async function viewParte(v, id) {
     <div class="actions no-print" style="justify-content:flex-start;margin:0 0 14px">
       ${editable ? `<a class="btn btn-ghost" href="#/parte-editar/${p.id}">Editar</a>` : ''}
       <button class="btn-ghost" id="print">🖨️ Imprimir / PDF</button>
-      ${isOficina() && p.estado === 'firmado' ? '<button class="btn-ok" id="validar">✓ Validar</button>' : ''}
-      ${isOficina() && p.estado === 'validado' ? '<button id="facturar">Marcar facturado</button>' : ''}
-      ${isOficina() && ['borrador'].includes(p.estado) ? '<button class="btn-danger" id="borrar">Eliminar</button>' : ''}
+      ${tienePermiso('partes_validar') && p.estado === 'firmado' ? '<button class="btn-ok" id="validar">✓ Validar</button>' : ''}
+      ${tienePermiso('partes_validar') && p.estado === 'validado' ? '<button id="facturar">Marcar facturado</button>' : ''}
+      ${(tienePermiso('borrar') || (p.tecnico_id === S.me.id && p.estado === 'borrador')) ? '<button class="btn-danger" id="borrar">Eliminar</button>' : ''}
     </div>
     <div class="grid g2">
       <div class="card"><h3>Cliente</h3><dl class="kv">
@@ -94,7 +94,7 @@ async function viewParte(v, id) {
   if ($('#validar')) $('#validar').onclick = () => setEstado('validado');
   if ($('#facturar')) $('#facturar').onclick = () => setEstado('facturado');
   if ($('#borrar')) $('#borrar').onclick = async () => {
-    if (!(await confirmar('¿Eliminar este parte en borrador?'))) return;
+    if (!(await confirmar('¿Eliminar este parte? No se puede deshacer.'))) return;
     try {
       if (fotos.length || p.firma_url) await sb.storage.from(BUCKET).remove([...fotos.map(f => f.ruta), p.firma_url].filter(Boolean));
       await q(sb.from('partes').delete().eq('id', id)); toast('Parte eliminado'); location.hash = '#/partes';

@@ -4,7 +4,7 @@
 'use strict';
 
 async function viewClientes(v) {
-  v.innerHTML = `<div class="page-head"><h1>Clientes</h1>${isOficina() ? '<button class="btn-warm" id="nuevo">+ Nuevo cliente</button>' : ''}</div>
+  v.innerHTML = `<div class="page-head"><h1>Clientes</h1>${tienePermiso('clientes_gestionar') ? '<button class="btn-warm" id="nuevo">+ Nuevo cliente</button>' : ''}</div>
     <div class="filters"><input id="ftxt" placeholder="Buscar por nombre, CIF, teléfono o población…" autofocus></div>
     <div class="card"><div class="list" id="lst"></div></div>`;
   async function load(t = '') {
@@ -60,7 +60,7 @@ async function viewCliente(v, id) {
   ]);
   v.innerHTML = `<a class="back" href="#/clientes">← Clientes</a>
     <div class="page-head"><div><h1>${esc(c.nombre)}</h1><div class="muted">${esc([TIPOS_CLIENTE[c.tipo], c.cif].filter(Boolean).join(' · '))}</div></div>
-      <div class="row">${isOficina() ? `<button class="btn-ghost" id="ed">Editar</button><a class="btn btn-warm" href="#" id="nav">+ Aviso</a>` : ''}</div></div>
+      <div class="row">${tienePermiso('clientes_gestionar') ? '<button class="btn-ghost" id="ed">Editar</button>' : ''}${tienePermiso('avisos_gestionar') ? '<a class="btn btn-warm" href="#" id="nav">+ Aviso</a>' : ''}</div></div>
     <div class="grid g2">
       <div class="card"><h2>Datos de contacto</h2><dl class="kv">
         <dt>Teléfono</dt><dd>${c.telefono ? `<a href="tel:${esc(c.telefono)}">${esc(c.telefono)}</a>` : '—'}</dd>
@@ -68,21 +68,21 @@ async function viewCliente(v, id) {
         <dt>Contacto</dt><dd>${esc(c.contacto || '—')}</dd>
         <dt>Dirección</dt><dd>${esc([c.direccion, c.cp, c.poblacion].filter(Boolean).join(', ') || '—')}</dd></dl>
         ${c.notas ? `<p style="white-space:pre-wrap">${esc(c.notas)}</p>` : ''}</div>
-      <div class="card"><div class="card-head"><h2>Contratos de mantenimiento</h2>${isOficina() ? '<button class="btn-sm btn-ghost" id="nct">+ Contrato</button>' : ''}</div>
+      <div class="card"><div class="card-head"><h2>Contratos de mantenimiento</h2>${tienePermiso('preventivos_gestionar') ? '<button class="btn-sm btn-ghost" id="nct">+ Contrato</button>' : ''}</div>
         <div class="list">${contratos.map(k => `<a class="item" href="#/contrato/${k.id}"><div class="main"><div class="t">${esc(k.referencia || 'Contrato')}</div>
           <div class="s">${esc(k.instalaciones?.nombre || 'Todas')} · cada ${k.periodicidad_meses} meses</div></div>
           <div class="r">${k.activo ? '<span class="badge b-resuelto">Activo</span>' : '<span class="badge b-cerrado">Inactivo</span>'}</div></a>`).join('') || '<div class="empty">Sin contrato</div>'}</div></div>
     </div>
-    <div class="card"><div class="card-head"><h2>Instalaciones y equipos</h2>${isOficina() ? '<button class="btn-sm btn-ghost" id="ni">+ Instalación</button>' : ''}</div>
+    <div class="card"><div class="card-head"><h2>Instalaciones y equipos</h2>${tienePermiso('clientes_gestionar') ? '<button class="btn-sm btn-ghost" id="ni">+ Instalación</button>' : ''}</div>
       ${inst.map(i => `<div style="border-top:1px solid var(--line);padding:12px 0">
         <div class="card-head" style="margin-bottom:6px"><div><h3 style="margin:0">${esc(i.nombre)}</h3>
           <div class="small muted">${esc([i.direccion, i.poblacion].filter(Boolean).join(', '))}${i.acceso ? ' · Acceso: ' + esc(i.acceso) : ''}</div></div>
-          <div class="row">${isOficina() ? `<button class="btn-sm btn-ghost" data-ei="${i.id}">Editar</button>` : ''}<button class="btn-sm btn-ghost" data-ne="${i.id}">+ Equipo</button></div></div>
+          <div class="row">${tienePermiso('clientes_gestionar') ? `<button class="btn-sm btn-ghost" data-ei="${i.id}">Editar</button>` : ''}<button class="btn-sm btn-ghost" data-ne="${i.id}">+ Equipo</button></div></div>
         ${i.equipos.length ? `<div class="tbl-wrap"><table class="tbl resp"><tr><th>Equipo</th><th>Ubicación</th><th>Gas</th><th>Nº serie</th><th>Instalado</th><th></th></tr>
           ${i.equipos.map(e => `<tr><td data-label="Equipo"><b>${esc(e.tipo)}</b> ${esc([e.marca, e.modelo].filter(Boolean).join(' '))}${e.potencia_kw ? ' · ' + e.potencia_kw + ' kW' : ''}</td>
             <td data-label="Ubicación">${esc(e.ubicacion || '—')}</td><td data-label="Gas">${esc(e.refrigerante || '—')}${e.carga_kg ? ' · ' + e.carga_kg + ' kg' : ''}</td>
             <td data-label="Nº serie">${esc(e.num_serie || '—')}</td><td data-label="Instalado">${fDate(e.fecha_instalacion)}</td>
-            <td class="td-acciones">${isOficina() ? `<button class="btn-sm btn-ghost" data-ee="${e.id}">Editar</button>` : ''}</td></tr>`).join('')}</table></div>`
+            <td class="td-acciones">${tienePermiso('clientes_gestionar') ? `<button class="btn-sm btn-ghost" data-ee="${e.id}">Editar</button>` : ''}</td></tr>`).join('')}</table></div>`
           : '<div class="empty small">Sin equipos registrados</div>'}</div>`).join('') || '<div class="empty">Sin instalaciones</div>'}
     </div>
     <div class="card"><h2>Últimos avisos</h2><div class="list">${avisos.map(avisoItem).join('') || '<div class="empty">Sin avisos</div>'}</div></div>`;
@@ -106,7 +106,7 @@ function instalacionForm(i = {}) {
       <div class="row"><div class="field"><label>Contacto en sitio</label><input name="contacto" value="${esc(i.contacto)}"></div>
         <div class="field"><label>Teléfono</label><input name="telefono" type="tel" value="${esc(i.telefono)}"></div></div>
       <div class="field"><label>Acceso / horarios / observaciones</label><textarea name="acceso">${esc(i.acceso)}</textarea></div>
-      <div class="actions">${i.id ? '<button type="button" class="btn-danger" id="del" style="margin-right:auto">Eliminar</button>' : ''}
+      <div class="actions">${i.id && tienePermiso('borrar') ? '<button type="button" class="btn-danger" id="del" style="margin-right:auto">Eliminar</button>' : ''}
         <button type="button" class="btn-ghost" data-close>Cancelar</button><button>Guardar</button></div>
     </form>`, m => {
     $('#fi', m).onsubmit = async e => {

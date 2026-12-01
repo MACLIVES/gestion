@@ -33,3 +33,32 @@ const TIPOS_CLIENTE = { empresa: 'Empresa', particular: 'Particular', comunidad:
 const TIPOS_EQUIPO = ['split', 'multisplit', 'cassette', 'conductos', 'suelo-techo', 'VRV/VRF', 'enfriadora', 'bomba de calor', 'fancoil', 'rooftop', 'aerotermia', 'recuperador', 'cámara frigorífica', 'otro'];
 const REFRIGERANTES = ['R32', 'R410A', 'R407C', 'R134a', 'R290', 'R454B', 'R744 (CO2)', 'R22', 'otro'];
 const ROLES = { admin: 'Administrador', oficina: 'Oficina', tecnico: 'Técnico' };
+
+// Permisos finos de cada usuario (columna perfiles.permisos). El administrador
+// los tiene todos siempre; oficina y técnico, solo los que tengan marcados.
+// La base de datos (RLS) comprueba estas mismas claves: no es solo interfaz.
+const CATALOGO_PERMISOS = [
+  { grupo: 'Avisos', permisos: [
+    ['avisos_ver_todos', 'Ver todos los avisos', 'Si no, solo ve los que tiene asignados'],
+    ['avisos_gestionar', 'Crear, editar y asignar avisos', 'Dar de alta avisos, cambiar prioridad y asignar técnico'] ] },
+  { grupo: 'Partes de trabajo', permisos: [
+    ['partes_ver_todos', 'Ver todos los partes', 'Si no, solo ve los suyos'],
+    ['partes_validar', 'Validar y facturar partes', 'Editar partes de otros, validarlos y marcarlos como facturados'] ] },
+  { grupo: 'Mantenimiento preventivo', permisos: [
+    ['preventivos_gestionar', 'Gestionar preventivos', 'Crear contratos, generar revisiones y asignar técnicos'],
+    ['ver_importes', 'Ver importes de los contratos', 'Importe anual de cada contrato'] ] },
+  { grupo: 'Clientes', permisos: [
+    ['clientes_gestionar', 'Gestionar clientes', 'Crear y editar clientes, instalaciones y equipos'] ] },
+  { grupo: 'Administración', permisos: [
+    ['usuarios', 'Gestionar usuarios', 'Crear y editar usuarios (solo un administrador puede dar este permiso)'],
+    ['borrar', 'Borrar', 'Eliminar clientes, instalaciones, equipos, avisos, partes y usuarios'] ] }
+];
+const CLAVES_PERMISOS = CATALOGO_PERMISOS.flatMap(g => g.permisos.map(p => p[0]));
+
+// Casillas que se marcan solas al elegir un rol (luego se pueden cambiar)
+const PERMISOS_POR_ROL = {
+  admin: {},
+  oficina: { avisos_ver_todos: true, avisos_gestionar: true, partes_ver_todos: true, partes_validar: true,
+             preventivos_gestionar: true, ver_importes: true, clientes_gestionar: true },
+  tecnico: {}
+};

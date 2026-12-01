@@ -23,7 +23,7 @@ function renderShell() {
     ['partes', 'Partes', 'partes'],
     ['preventivos', 'Preventivos', 'prev'],
     ['clientes', 'Clientes', 'clientes'],
-    ...(isAdmin() ? [['usuarios', 'Usuarios', 'users', 'nav-extra']] : [])
+    ...(tienePermiso('usuarios') ? [['usuarios', 'Usuarios', 'users', 'nav-extra']] : [])
   ];
   app.innerHTML = `<div class="shell">
     <aside class="sidebar">
@@ -46,7 +46,7 @@ function renderShell() {
       <div><b>${esc(S.me.nombre)}</b><div class="muted small">${esc(S.me.email || '')}</div><div class="muted small">${ROLES[S.me.rol]}</div></div>
     </div>
     <div class="list" style="margin-top:12px">
-      ${isAdmin() ? `<a class="item" href="#/usuarios" data-close>${icon('users')}<div class="main"><div class="t">Usuarios</div><div class="s">Activar usuarios y asignar rol</div></div></a>` : ''}
+      ${tienePermiso('usuarios') ? `<a class="item" href="#/usuarios" data-close>${icon('users')}<div class="main"><div class="t">Usuarios</div><div class="s">Crear usuarios, roles y permisos</div></div></a>` : ''}
       <a class="item abre-acerca-de" href="#" data-close><img src="icon-192.png" alt="" style="width:24px;height:24px;border-radius:6px"><div class="main"><div class="t">Acerca de MACLIVE</div><div class="s">${APP_VERSION_ACTUAL ? 'Versión ' + esc(APP_VERSION_ACTUAL) : ''}</div></div></a>
     </div>
     <div class="actions"><button class="btn-ghost" data-close>Cerrar</button><button class="btn-danger" id="out2">Cerrar sesión</button></div>`, m => {

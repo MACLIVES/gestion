@@ -11,26 +11,26 @@ async function viewParteForm(v, id, params) {
 
   if (id) {
     p = await q(sb.from('partes').select('*').eq('id', id).single());
-    if (!isOficina() && !['borrador', 'firmado'].includes(p.estado)) { location.hash = '#/parte/' + id; return; }
+    if (!tienePermiso('partes_validar') && !['borrador', 'firmado'].includes(p.estado)) { location.hash = '#/parte/' + id; return; }
     [materiales, fotos] = await Promise.all([
       q(sb.from('partes_materiales').select('*').eq('parte_id', id)),
       q(sb.from('partes_fotos').select('*').eq('parte_id', id).order('creado_en'))
     ]);
   } else if (params.get('aviso')) {
     const a = await q(sb.from('avisos').select('id,numero,titulo,cliente_id,instalacion_id,equipo_id,tipo,tecnico_id').eq('id', params.get('aviso')).single());
-    Object.assign(p, { aviso_id: a.id, cliente_id: a.cliente_id, instalacion_id: a.instalacion_id, equipo_id: a.equipo_id, tipo: a.tipo === 'instalacion' ? 'instalacion' : 'correctivo', tecnico_id: (isOficina() && a.tecnico_id) || S.me.id });
+    Object.assign(p, { aviso_id: a.id, cliente_id: a.cliente_id, instalacion_id: a.instalacion_id, equipo_id: a.equipo_id, tipo: a.tipo === 'instalacion' ? 'instalacion' : 'correctivo', tecnico_id: (tienePermiso('partes_validar') && a.tecnico_id) || S.me.id });
     p._avisoTxt = `${a.numero} · ${a.titulo}`;
   } else if (params.get('revision')) {
     revision = await q(sb.from('revisiones').select('id,fecha_prevista,tecnico_id,contratos(id,cliente_id,instalacion_id,checklist,referencia)').eq('id', params.get('revision')).single());
     const c = revision.contratos;
-    Object.assign(p, { revision_id: revision.id, tecnico_id: (isOficina() && revision.tecnico_id) || S.me.id, cliente_id: c.cliente_id, instalacion_id: c.instalacion_id, tipo: 'preventivo', checklist: (c.checklist || []).map(item => ({ item, ok: false })) });
+    Object.assign(p, { revision_id: revision.id, tecnico_id: (tienePermiso('partes_validar') && revision.tecnico_id) || S.me.id, cliente_id: c.cliente_id, instalacion_id: c.instalacion_id, tipo: 'preventivo', checklist: (c.checklist || []).map(item => ({ item, ok: false })) });
   }
 
   // Borrador local (por si se pierde la cobertura)
   const draftKey = 'maclive-parte-' + (id || params.toString() || 'nuevo');
   const draft = JSON.parse(localStorage.getItem(draftKey) || 'null');
 
-  const [clientes, tecnicos] = await Promise.all([clientesList(), isOficina() ? tecnicosList() : []]);
+  const [clientes, tecnicos] = await Promise.all([clientesList(), tienePermiso('partes_validar') ? tecnicosList() : []]);
   const [inst, eqs] = await Promise.all([instalacionesDe(p.cliente_id), equiposDe(p.instalacion_id)]);
   const firmaUrl = p.firma_url ? await signedUrl(p.firma_url) : null;
   const fotoUrls = await signedUrls(fotos.map(f => f.ruta));
@@ -53,7 +53,7 @@ async function viewParteForm(v, id, params) {
         <div class="row">
           <div class="field"><label>Tipo</label><select name="tipo">${opts(TIPOS_PARTE, p.tipo)}</select></div>
           <div class="field"><label>Fecha</label><input type="date" name="fecha" value="${esc(p.fecha)}" required></div>
-          ${isOficina() ? `<div class="field"><label>Técnico</label><select name="tecnico_id" required>${optsRows(tecnicos, p.tecnico_id)}</select></div>` : ''}
+          ${tienePermiso('partes_validar') ? `<div class="field"><label>Técnico</label><select name="tecnico_id" required>${optsRows(tecnicos, p.tecnico_id)}</select></div>` : ''}
         </div>
         <div class="row row-3">
           <div class="field"><label>Hora inicio</label><input type="time" name="hora_inicio" value="${esc((p.hora_inicio || '').slice(0, 5))}"></div>
@@ -189,7 +189,7 @@ async function viewParteForm(v, id, params) {
   async function save(firmar) {
     if (!f.reportValidity()) return;
     const d = formData(f);
-    if (!isOficina()) d.tecnico_id = S.me.id;
+    if (!tienePermiso('partes_validar')) d.tecnico_id = S.me.id;
     const firmaPrevia = !!p.firma_url && $('#sigWrap').classList.contains('hidden');
     if (firmar && sig.isEmpty() && !firmaPrevia) return toast('Falta la firma del cliente', true);
     if (firmar && !d.firma_nombre) return toast('Indica el nombre de quien firma', true);

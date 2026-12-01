@@ -5,14 +5,14 @@
 
 async function viewAvisos(v, _id, params) {
   const st = { estado: params.get('estado') || 'abiertos', prioridad: params.get('prioridad') || '', tecnico: '', texto: '' };
-  const tecnicos = isOficina() ? await tecnicosList() : [];
-  v.innerHTML = `<div class="page-head"><h1>Avisos y averías</h1>${isOficina() ? '<button class="btn-warm" id="nuevo">+ Nuevo aviso</button>' : ''}</div>
+  const tecnicos = tienePermiso('avisos_ver_todos') ? await tecnicosList() : [];
+  v.innerHTML = `<div class="page-head"><h1>Avisos y averías</h1>${tienePermiso('avisos_gestionar') ? '<button class="btn-warm" id="nuevo">+ Nuevo aviso</button>' : ''}</div>
     <div class="chips" id="chips">${[['abiertos', 'Abiertos'], ['nuevo', 'Sin asignar'], ['en_curso', 'En curso'], ['pendiente_material', 'Pend. material'], ['resuelto', 'Resueltos'], ['cerrado', 'Cerrados'], ['todos', 'Todos']]
       .map(([k, l]) => `<button class="chip${k === st.estado ? ' on' : ''}" data-k="${k}">${l}</button>`).join('')}</div>
     <div class="filters">
       <input id="ftxt" placeholder="Buscar título o nº…">
       <select id="fprio">${opts(PRIORIDADES, st.prioridad, 'Todas las prioridades')}</select>
-      ${isOficina() ? `<select id="ftec">${optsRows(tecnicos, '', 'Todos los técnicos')}<option value="none">Sin asignar</option></select>` : ''}
+      ${tienePermiso('avisos_ver_todos') ? `<select id="ftec">${optsRows(tecnicos, '', 'Todos los técnicos')}<option value="none">Sin asignar</option></select>` : ''}
     </div>
     <div class="card"><div class="list" id="lst"><p class="muted">Cargando…</p></div></div>`;
 
@@ -33,7 +33,7 @@ async function viewAvisos(v, _id, params) {
   let t; $('#ftxt').oninput = e => { clearTimeout(t); t = setTimeout(() => { st.texto = e.target.value.trim(); load().catch(fail); }, 300); };
   if ($('#nuevo')) $('#nuevo').onclick = () => avisoForm();
   await load();
-  if (params.get('nuevo') && isOficina()) avisoForm();
+  if (params.get('nuevo') && tienePermiso('avisos_gestionar')) avisoForm();
 }
 
 async function avisoForm(a = {}, preset = {}) {
@@ -82,7 +82,7 @@ async function viewAviso(v, id) {
   const [hist, partes, tecnicos] = await Promise.all([
     q(sb.from('avisos_historial').select('*,perfiles(nombre)').eq('aviso_id', id).order('creado_en', { ascending: false })),
     q(sb.from('partes').select('id,numero,fecha,estado,horas,perfiles!partes_tecnico_id_fkey(nombre)').eq('aviso_id', id).order('fecha', { ascending: false })),
-    isOficina() ? tecnicosList() : []
+    tienePermiso('avisos_gestionar') ? tecnicosList() : []
   ]);
   const inst = a.instalaciones, eq = a.equipos;
   const dir = inst ? [inst.direccion, inst.poblacion].filter(Boolean).join(', ') : '';
@@ -104,13 +104,13 @@ async function viewAviso(v, id) {
           <dt>Técnico</dt><dd>${a.tecnico ? esc(a.tecnico.nombre) : '<i>Sin asignar</i>'}</dd>
           <dt>Prevista</dt><dd>${fDateTime(a.fecha_programada)}</dd>
         </dl>${a.descripcion ? `<p style="white-space:pre-wrap;margin:12px 0 0">${esc(a.descripcion)}</p>` : ''}
-        <div class="actions">${isOficina() ? '<button class="btn-ghost" id="edit">Editar</button>' : ''}
+        <div class="actions">${tienePermiso('avisos_gestionar') ? '<button class="btn-ghost" id="edit">Editar</button>' : ''}
           ${!cerrado ? `<a class="btn btn-ice" href="#/parte-editar?aviso=${a.id}">+ Parte de trabajo</a>` : ''}</div></div>
 
         <div class="card"><h2>Cambiar estado</h2>
           <form id="fe" class="row" style="align-items:flex-end">
-            <div class="field"><label>Estado</label><select name="estado">${opts(isOficina() ? ESTADOS_AVISO : { asignado: 'Asignado', en_curso: 'En curso', pendiente_material: 'Pend. material', resuelto: 'Resuelto' }, a.estado)}</select></div>
-            ${isOficina() ? `<div class="field"><label>Técnico</label><select name="tecnico_id">${optsRows(tecnicos, a.tecnico_id, '— Sin asignar —')}</select></div>` : ''}
+            <div class="field"><label>Estado</label><select name="estado">${opts(tienePermiso('avisos_gestionar') ? ESTADOS_AVISO : { asignado: 'Asignado', en_curso: 'En curso', pendiente_material: 'Pend. material', resuelto: 'Resuelto' }, a.estado)}</select></div>
+            ${tienePermiso('avisos_gestionar') ? `<div class="field"><label>Técnico</label><select name="tecnico_id">${optsRows(tecnicos, a.tecnico_id, '— Sin asignar —')}</select></div>` : ''}
             <div class="field" style="flex-basis:100%"><label>Comentario (opcional)</label><input name="comentario" placeholder="Ej.: pedido compresor, vuelvo el jueves"></div>
             <button>Actualizar</button></form></div>
       </div>
@@ -127,7 +127,7 @@ async function viewAviso(v, id) {
     e.preventDefault();
     const d = formData(e.target), coment = d.comentario; delete d.comentario;
     try {
-      const changed = d.estado !== a.estado || (isOficina() && d.tecnico_id !== a.tecnico_id);
+      const changed = d.estado !== a.estado || (tienePermiso('avisos_gestionar') && d.tecnico_id !== a.tecnico_id);
       if (changed) await q(sb.from('avisos').update(d).eq('id', a.id));
       if (coment) await q(sb.from('avisos_historial').insert({ aviso_id: a.id, estado: d.estado, comentario: coment }));
       toast('Aviso actualizado'); route();

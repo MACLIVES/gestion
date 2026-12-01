@@ -7,7 +7,7 @@ async function viewPreventivos(v, _id, params) {
   const tab = params.get('tab') || 'revisiones';
   const filtro = params.get('f') || 'proximas';
   v.innerHTML = `<div class="page-head"><h1>Mantenimiento preventivo</h1>
-      ${isOficina() ? '<button class="btn-warm" id="nuevoC">+ Nuevo contrato</button>' : ''}</div>
+      ${tienePermiso('preventivos_gestionar') ? '<button class="btn-warm" id="nuevoC">+ Nuevo contrato</button>' : ''}</div>
     <div class="chips">
       <a class="chip${tab === 'revisiones' ? ' on' : ''}" href="#/preventivos?tab=revisiones">Revisiones</a>
       <a class="chip${tab === 'contratos' ? ' on' : ''}" href="#/preventivos?tab=contratos">Contratos</a></div>
@@ -24,7 +24,7 @@ async function viewPreventivos(v, _id, params) {
     return;
   }
 
-  const tecnicos = isOficina() ? await tecnicosList() : [];
+  const tecnicos = tienePermiso('preventivos_gestionar') ? await tecnicosList() : [];
   pv.innerHTML = `<div class="chips" id="rf">${[['vencidas', 'Vencidas'], ['proximas', 'Próximos 30 días'], ['mes', 'Este mes'], ['pendientes', 'Todas pendientes'], ['realizadas', 'Realizadas']]
     .map(([k, l]) => `<button class="chip${k === filtro ? ' on' : ''}" data-k="${k}">${l}</button>`).join('')}</div>
     <div class="card"><div class="tbl-wrap" id="rl"></div></div>`;
@@ -44,7 +44,7 @@ async function viewPreventivos(v, _id, params) {
         const c = r.contratos || {};
         return `<tr class="${venc ? 'fila-vencida' : ''}"><td data-label="Fecha"><b>${fDate(r.fecha_prevista)}</b></td>
           <td data-label="Cliente"><a href="#/contrato/${c.id}">${esc(c.clientes?.nombre)}</a><div class="small muted">${esc(c.instalaciones?.nombre || '')} ${esc(c.instalaciones?.poblacion || '')}</div></td>
-          <td data-label="Técnico">${isOficina() && r.estado !== 'realizada' ? `<select data-rt="${r.id}" >${optsRows(tecnicos, r.tecnico_id, '— Sin asignar —')}</select>` : esc(tecnicos.find(t => t.id === r.tecnico_id)?.nombre || (r.tecnico_id === S.me.id ? S.me.nombre : '—'))}</td>
+          <td data-label="Técnico">${tienePermiso('preventivos_gestionar') && r.estado !== 'realizada' ? `<select data-rt="${r.id}" >${optsRows(tecnicos, r.tecnico_id, '— Sin asignar —')}</select>` : esc(tecnicos.find(t => t.id === r.tecnico_id)?.nombre || (r.tecnico_id === S.me.id ? S.me.nombre : '—'))}</td>
           <td data-label="Estado">${venc ? '<span class="badge b-vencida">Vencida</span>' : badge(r.estado, ESTADOS_REV)}</td>
           <td class="td-acciones">${r.parte_id ? `<a class="btn btn-sm btn-ghost" href="#/parte/${r.parte_id}">Ver parte</a>`
             : ['pendiente', 'programada'].includes(r.estado) ? `<a class="btn btn-sm btn-ice" href="#/parte-editar?revision=${r.id}">Hacer parte</a>` : ''}</td></tr>`;
@@ -71,7 +71,7 @@ async function contratoForm(c = {}, preset = {}) {
         <div class="field"><label>Revisión cada (meses)</label><select name="periodicidad_meses">${opts({ 1: 'Mensual', 2: 'Bimestral', 3: 'Trimestral', 4: 'Cuatrimestral', 6: 'Semestral', 12: 'Anual' }, String(c.periodicidad_meses || 6))}</select></div></div>
       <div class="row row-2"><div class="field"><label>Inicio *</label><input type="date" name="fecha_inicio" required value="${esc(c.fecha_inicio || today())}"></div>
         <div class="field"><label>Fin</label><input type="date" name="fecha_fin" value="${esc(c.fecha_fin)}"></div>
-        <div class="field"><label>Importe anual (€)</label><input type="number" step="0.01" name="importe_anual" value="${c.importe_anual ?? ''}"></div></div>
+        ${tienePermiso('ver_importes') ? `<div class="field"><label>Importe anual (€)</label><input type="number" step="0.01" name="importe_anual" value="${c.importe_anual ?? ''}"></div>` : ''}</div>
       <div class="field"><label>Descripción / alcance</label><textarea name="descripcion">${esc(c.descripcion)}</textarea></div>
       <div class="field"><label>Checklist de la revisión (una tarea por línea)</label><textarea name="checklist_txt" rows="7" placeholder="Se usará la lista estándar si lo dejas vacío">${esc((checklist || []).join('\n'))}</textarea></div>
       ${c.id ? `<label class="check"><input type="checkbox" name="activo" ${c.activo ? 'checked' : ''}>Contrato activo</label>` : ''}
@@ -101,13 +101,13 @@ async function viewContrato(v, id) {
   const hoy = today();
   v.innerHTML = `<a class="back" href="#/preventivos?tab=contratos">← Contratos</a>
     <div class="page-head"><div><h1>${esc(c.clientes.nombre)}</h1><div class="muted">${esc(c.referencia || 'Contrato de mantenimiento')} · cada ${c.periodicidad_meses} meses</div></div>
-      ${isOficina() ? '<div class="row"><button class="btn-ghost" id="ed">Editar</button><button id="gen">Generar revisiones</button></div>' : ''}</div>
+      ${tienePermiso('preventivos_gestionar') ? '<div class="row"><button class="btn-ghost" id="ed">Editar</button><button id="gen">Generar revisiones</button></div>' : ''}</div>
     <div class="grid g2">
       <div class="card"><h2>Contrato</h2><dl class="kv">
         <dt>Cliente</dt><dd><a href="#/cliente/${c.clientes.id}">${esc(c.clientes.nombre)}</a></dd>
         <dt>Instalación</dt><dd>${c.instalaciones ? esc(c.instalaciones.nombre) + ' · ' + esc([c.instalaciones.direccion, c.instalaciones.poblacion].filter(Boolean).join(', ')) : '—'}</dd>
         <dt>Vigencia</dt><dd>${fDate(c.fecha_inicio)} – ${c.fecha_fin ? fDate(c.fecha_fin) : 'indefinido'}</dd>
-        ${isOficina() && c.importe_anual ? `<dt>Importe anual</dt><dd>${Number(c.importe_anual).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}</dd>` : ''}
+        ${tienePermiso('ver_importes') && c.importe_anual ? `<dt>Importe anual</dt><dd>${Number(c.importe_anual).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}</dd>` : ''}
         <dt>Estado</dt><dd>${c.activo ? 'Activo' : 'Inactivo'}</dd></dl>
         ${c.descripcion ? `<p style="white-space:pre-wrap">${esc(c.descripcion)}</p>` : ''}
         <h3 style="margin-top:12px">Checklist</h3><ul>${(c.checklist || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
