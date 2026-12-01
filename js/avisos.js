@@ -57,10 +57,12 @@ async function avisoForm(a = {}, preset = {}) {
       <div class="row">
         <div class="field"><label>Técnico</label><select name="tecnico_id">${optsRows(tecnicos, a.tecnico_id, '— Sin asignar —')}</select></div>
         <div class="field"><label>Fecha / hora prevista</label><input name="fecha_programada" type="datetime-local" value="${toLocalInput(a.fecha_programada)}"></div></div>
-      <div class="actions"><button type="button" class="btn-ghost" data-close>Cancelar</button><button>Guardar</button></div>
+      <div class="actions">${a.id && tienePermiso('borrar') ? '<button type="button" class="btn-danger" id="del" style="margin-right:auto">Eliminar</button>' : ''}
+        <button type="button" class="btn-ghost" data-close>Cancelar</button><button>Guardar</button></div>
     </form>`, m => {
     const f = $('#fa', m);
     bindCascade(f);
+    if ($('#del', m)) $('#del', m).onclick = () => borrarAviso(a);
     $('#nc', m).onclick = e => { e.preventDefault(); clienteForm({}, async nuevo => { await clientesList(true); avisoForm({ ...a, ...formData(f), cliente_id: nuevo.id }); }); };
     f.onsubmit = async e => {
       e.preventDefault();
@@ -75,6 +77,19 @@ async function avisoForm(a = {}, preset = {}) {
       } catch (err) { fail(err); btn.disabled = false; }
     };
   });
+}
+
+// Eliminar un aviso / avería (con su historial). Los partes se conservan, sin aviso enlazado.
+async function borrarAviso(a) {
+  try {
+    const { count } = await sb.from('partes').select('id', { count: 'exact', head: true }).eq('aviso_id', a.id);
+    const msg = `¿Eliminar el aviso ${a.numero || ''}?`
+      + (count ? ` Tiene ${count === 1 ? '1 parte' : count + ' partes'}: se ${count === 1 ? 'conserva' : 'conservan'}, pero ya no ${count === 1 ? 'estará enlazado' : 'estarán enlazados'} a este aviso. Si solo no se va a hacer, es mejor cambiar su estado a "Cancelado".` : '')
+      + ' No se puede deshacer.';
+    if (!(await confirmar(msg))) return;
+    await q(sb.from('avisos').delete().eq('id', a.id));
+    toast('Aviso eliminado'); location.hash = '#/avisos';
+  } catch (e) { fail(e); }
 }
 
 async function viewAviso(v, id) {
@@ -104,7 +119,7 @@ async function viewAviso(v, id) {
           <dt>Técnico</dt><dd>${a.tecnico ? esc(a.tecnico.nombre) : '<i>Sin asignar</i>'}</dd>
           <dt>Prevista</dt><dd>${fDateTime(a.fecha_programada)}</dd>
         </dl>${a.descripcion ? `<p style="white-space:pre-wrap;margin:12px 0 0">${esc(a.descripcion)}</p>` : ''}
-        <div class="actions">${tienePermiso('avisos_gestionar') ? '<button class="btn-ghost" id="edit">Editar</button>' : ''}
+        <div class="actions">${tienePermiso('borrar') ? '<button class="btn-danger" id="delAv" style="margin-right:auto">Eliminar</button>' : ''}${tienePermiso('avisos_gestionar') ? '<button class="btn-ghost" id="edit">Editar</button>' : ''}
           ${!cerrado ? `<a class="btn btn-ice" href="#/parte-editar?aviso=${a.id}">+ Parte de trabajo</a>` : ''}</div></div>
 
         <div class="card"><h2>Cambiar estado</h2>
@@ -123,6 +138,7 @@ async function viewAviso(v, id) {
     </div>`;
 
   if ($('#edit')) $('#edit').onclick = () => avisoForm(a);
+  if ($('#delAv')) $('#delAv').onclick = () => borrarAviso(a);
   $('#fe').onsubmit = async e => {
     e.preventDefault();
     const d = formData(e.target), coment = d.comentario; delete d.comentario;
