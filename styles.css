@@ -479,6 +479,146 @@ td.usr-movil { display: none; }
   table.tabla-usuarios td.usr-vacio { display: block; grid-column: 1 / -1; }
 }
 
+
+/* ---------- Aviso animado abajo (como GIDT: sube con rebote, icono que salta y barra) ---------- */
+#toastContainerAbajo{ position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column-reverse; align-items:center; gap:10px; pointer-events:none; max-width:calc(100vw - 32px); }
+.toast-abajo{ position:relative; overflow:hidden; display:flex; align-items:center; gap:10px; background:var(--ok); color:#fff; padding:14px 22px 16px; border-radius:999px; box-shadow:0 10px 30px rgba(20,30,50,.22); font-size:14.5px; font-weight:600; letter-spacing:.1px; opacity:0; transform:translateY(40px) scale(.9); text-align:left; }
+.toast-abajo.toast-error{ background:var(--bad); }
+.toast-abajo .toast-glyph{ width:20px; height:20px; border-radius:50%; background:rgba(255,255,255,.22); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:13px; font-weight:800; }
+.toast-abajo.show{ animation:toastAbajoEntra .5s cubic-bezier(.34,1.56,.64,1) forwards; }
+.toast-abajo.hide{ animation:toastAbajoSale .35s ease-in forwards; }
+.toast-abajo.show .toast-glyph{ animation:toastGlyphSalta .5s .18s cubic-bezier(.34,1.56,.64,1) both; }
+.toast-abajo .toast-barra{ position:absolute; left:0; bottom:0; height:3px; width:100%; background:rgba(255,255,255,.55); transform-origin:left; animation-name:toastBarra; animation-timing-function:linear; animation-fill-mode:forwards; }
+@keyframes toastAbajoEntra{ from{ opacity:0; transform:translateY(40px) scale(.9); } to{ opacity:1; transform:translateY(0) scale(1); } }
+@keyframes toastAbajoSale{ from{ opacity:1; transform:translateY(0) scale(1); } to{ opacity:0; transform:translateY(30px) scale(.95); } }
+@keyframes toastGlyphSalta{ 0%{ transform:scale(0) rotate(-45deg); } 100%{ transform:scale(1) rotate(0); } }
+@keyframes toastBarra{ from{ transform:scaleX(1); } to{ transform:scaleX(0); } }
+@media (max-width:860px){ #toastContainerAbajo{ bottom:calc(82px + env(safe-area-inset-bottom)); } .toast-abajo{ font-size:14px; padding:12px 18px 14px; border-radius:18px; } }
+
+/* ---------- Clientes: lista y ficha ---------- */
+.badge-tipo { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; letter-spacing: .2px; }
+.badge-tipo.t-empresa { background: var(--ice-soft); color: #0a6e94; }
+.badge-tipo.t-particular { background: #fff1e6; color: #a34d0d; }
+.badge-tipo.t-comunidad { background: #ece8fd; color: #5b3fc4; }
+.badge-tipo.t-administracion { background: #e1f5ea; color: #17784b; }
+table.tabla-usuarios tr.fila-click { cursor: pointer; }
+table.tabla-usuarios tr.fila-click:hover { background: #eef6fb; }
+table.tabla-usuarios th.num, table.tabla-usuarios td.num { text-align: center; width: 1%; white-space: nowrap; }
+.cli-abiertos { display: inline-block; min-width: 22px; padding: 1px 7px; border-radius: 99px; background: var(--grave-bg); color: var(--grave); font-weight: 800; font-size: 12px; }
+.cli-abiertos-txt { color: var(--grave); }
+td.cli-movil { display: none; }
+.gbtn-naranja { background: var(--warm); border-color: var(--warm); color: #fff; }
+.gbtn-naranja:hover { filter: brightness(1.06); border-color: var(--warm); }
+@media (max-width: 1250px) { .cli-col-cont { display: none; } }
+@media (max-width: 1050px) { .cli-col-tel { display: none; } }
+
+/* Ficha: cabecera */
+.cli-hero { display: flex; align-items: center; gap: 18px; padding: 18px 20px; position: relative; overflow: hidden; }
+.cli-hero::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, #e3262f, #35a9ea, #244fa8); }
+.cli-avatar { width: 62px; height: 62px; border-radius: 16px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; letter-spacing: .5px; color: #fff; background: linear-gradient(135deg, var(--navy-2), var(--ice)); box-shadow: 0 6px 16px rgba(15,76,117,.25); }
+.cli-avatar.t-particular { background: linear-gradient(135deg, #d9631a, #f5a35c); box-shadow: 0 6px 16px rgba(217,99,26,.25); }
+.cli-avatar.t-comunidad { background: linear-gradient(135deg, #5b3fc4, #8f7bea); box-shadow: 0 6px 16px rgba(91,63,196,.25); }
+.cli-avatar.t-administracion { background: linear-gradient(135deg, #17784b, #3fbf83); box-shadow: 0 6px 16px rgba(23,120,75,.25); }
+.cli-hero-txt { flex: 1 1 auto; min-width: 0; }
+.cli-hero-txt h1 { margin: 0 0 6px; font-size: 22px; line-height: 1.2; overflow-wrap: anywhere; }
+.cli-hero-badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cli-cif { font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft); background: var(--panel-muted); padding: 2px 8px; border-radius: 6px; }
+.cli-chip-contrato { font-size: 11.5px; font-weight: 700; color: var(--navy); background: var(--ice-soft); padding: 2px 9px; border-radius: 99px; }
+.cli-rapidos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.cli-rapidos .gbtn { text-decoration: none; }
+.cli-hero-acc { display: flex; gap: 8px; flex: 0 0 auto; align-self: flex-start; }
+
+/* Ficha: cifras */
+.cli-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.cli-kpi { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 11px; }
+.cli-kpi-ico { width: 38px; height: 38px; border-radius: 10px; background: var(--panel-muted); display: flex; align-items: center; justify-content: center; font-size: 18px; flex: 0 0 auto; }
+.cli-kpi b { display: block; font-size: 21px; line-height: 1.1; color: var(--navy); }
+.cli-kpi span:not(.cli-kpi-ico) { font-size: 11.5px; color: var(--ink-soft); font-weight: 600; }
+.cli-kpi .l-corta { display: none; }
+.cli-kpi.alerta { border-color: #f5b7a9; background: #fff8f7; }
+.cli-kpi.alerta .cli-kpi-ico { background: var(--grave-bg); }
+.cli-kpi.alerta b { color: var(--grave); }
+
+/* Ficha: bloques */
+.cli-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; align-items: start; }
+.cli-grid > .card, .cli-inst { margin: 0; }
+.cli-inst { margin-bottom: 12px; }
+.card.cli-bloque { padding: 0; overflow: hidden; }
+.cli-bloque-t { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: #fff; }
+.cli-bloque-t .gbtn { margin-left: auto; }
+.cli-bloque-t .usr-num { font-weight: 600; }
+.cli-datos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 18px; padding: 14px 16px; }
+.cli-datos > div { min-width: 0; }
+.cli-datos span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .3px; color: var(--ink-soft); font-weight: 700; margin-bottom: 2px; }
+.cli-datos b { font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.cli-datos a { color: var(--navy-2); text-decoration: none; }
+.cli-notas { margin: 0 16px 14px; padding: 10px 12px; background: #fffbea; border: 1px solid #f3e3a6; border-radius: 10px; font-size: 13px; white-space: pre-wrap; }
+.cli-vacio { padding: 22px 16px; text-align: center; color: var(--ink-soft); font-size: 13px; }
+table.tabla-usuarios.tabla-mini td { padding: 9px 16px; }
+.ta-r { text-align: right; white-space: nowrap; }
+.txt-vencida { color: var(--grave); }
+
+/* Ficha: instalaciones y equipos */
+table.tabla-equipos tr.fila-inst td { background: #f4f8fb; border-top: 1px solid var(--border); padding-top: 10px; padding-bottom: 10px; }
+table.tabla-equipos tbody tr.fila-inst:hover { background: transparent; }
+table.tabla-equipos tbody tr.fila-inst:first-child td { border-top: 0; }
+.inst-t { font-weight: 700; font-size: 14px; color: var(--navy); }
+table.tabla-equipos tr.fila-eq td:first-child { padding-left: 34px; position: relative; }
+table.tabla-equipos tr.fila-eq td:first-child::before { content: ""; position: absolute; left: 18px; top: 50%; width: 9px; height: 1px; background: #b9c6d2; }
+.cli-sin-eq { color: var(--ink-soft); font-size: 12.5px; font-style: italic; }
+@media (max-width: 1150px) { .eq-col-fecha { display: none; } }
+@media (max-width: 1000px) { .eq-col-serie { display: none; } }
+@media (max-width: 1100px) { .cli-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Móvil */
+@media (max-width: 860px) {
+  .txt-ocultable { display: none; }
+  table.tabla-usuarios.tabla-clientes td.cli-movil { display: flex; grid-area: info; flex-direction: column; gap: 1px; font-size: 12px; margin-top: 2px; }
+  .cli-hero { flex-wrap: wrap; gap: 12px; padding: 14px 14px 14px 18px; }
+  .cli-avatar { width: 48px; height: 48px; font-size: 17px; border-radius: 13px; }
+  .cli-hero-txt { flex: 1 1 calc(100% - 64px); }
+  .cli-hero-txt h1 { font-size: 18px; }
+  .cli-rapidos { margin-top: 8px; }
+  .cli-rapidos .gbtn { flex: 1 1 0; }
+  .cli-hero-acc { width: 100%; }
+  .cli-hero-acc .gbtn { flex: 1 1 0; padding: 10px; }
+  .cli-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 10px 0; }
+  .cli-kpi { flex-direction: column; text-align: center; gap: 4px; padding: 9px 4px; }
+  .cli-kpi-ico { display: none !important; }
+  .cli-kpi b { font-size: 18px; }
+  .cli-kpi span:not(.cli-kpi-ico) { font-size: 10px; line-height: 1.15; display: block; }
+  .cli-kpi .l-larga { display: none !important; }
+  .cli-kpi .l-corta { display: inline !important; }
+  .cli-bloque-t { flex-wrap: wrap; }
+  .cli-bloque-t .usr-num { white-space: nowrap; }
+  .cli-bloque-t .gbtn { white-space: nowrap; }
+  table.tabla-usuarios.tabla-equipos tr.fila-eq td.td-vacia { display: none; }
+  .cli-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
+  .cli-inst { margin-bottom: 10px; }
+  .cli-datos { grid-template-columns: minmax(0, 1fr); gap: 9px; padding: 12px 14px; }
+  .cli-bloque-t { padding: 11px 14px; }
+  /* Tablas pequeñas: una fila con texto a la izquierda y estado a la derecha */
+  table.tabla-usuarios.tabla-mini tr { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+  table.tabla-usuarios.tabla-mini td { display: block; padding: 0; }
+  table.tabla-usuarios.tabla-mini td:first-child { flex: 1 1 auto; min-width: 0; }
+  table.tabla-usuarios.tabla-mini td.usr-perm { white-space: normal; text-align: right; font-size: 11.5px; line-height: 1.3; }
+  table.tabla-usuarios.tabla-mini td.ta-r { white-space: normal; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  /* Instalaciones y equipos */
+  table.tabla-usuarios.tabla-equipos tr.fila-inst { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nom acc"; background: #f4f8fb; padding: 10px 12px; }
+  table.tabla-usuarios.tabla-equipos tr.fila-inst td { display: block; background: transparent; border: 0; padding: 0; }
+  table.tabla-usuarios.tabla-equipos tr.fila-inst td:first-child { grid-area: nom; }
+  table.tabla-usuarios.tabla-equipos tr.fila-inst td.usr-acc { display: flex; grid-area: acc; align-items: center; }
+  table.tabla-usuarios.tabla-equipos tr.fila-eq { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 9px 12px 9px 26px; position: relative; }
+  table.tabla-usuarios.tabla-equipos tr.fila-eq::before { content: ""; position: absolute; left: 12px; top: 19px; width: 8px; height: 1px; background: #b9c6d2; }
+  table.tabla-usuarios.tabla-equipos tr.fila-eq td { display: block; padding: 0; border: 0; font-size: 12px; }
+  table.tabla-usuarios.tabla-equipos tr.fila-eq td:first-child { flex: 1 1 calc(100% - 50px); order: 0; padding-left: 0; font-size: 13.5px; }
+  table.tabla-usuarios.tabla-equipos tr.fila-eq td:first-child::before { display: none; }
+  table.tabla-usuarios.tabla-equipos tr.fila-eq td.usr-acc { order: 1; width: auto; }
+  table.tabla-usuarios.tabla-equipos tr.fila-eq td:not(:first-child):not(.usr-acc) { order: 2; }
+  table.tabla-usuarios.tabla-equipos tr.fila-eq td.eq-col-serie, table.tabla-usuarios.tabla-equipos tr.fila-eq td.eq-col-fecha { display: none; }
+  table.tabla-usuarios.tabla-equipos tr.fila-eq td.cli-sin-eq { flex-basis: 100%; }
+}
+
 /* =====================================================================
    MÓVIL (≤ 860 px): optimizaciones para usar la app con una mano en obra
    ===================================================================== */
