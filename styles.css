@@ -559,7 +559,16 @@ table.tabla-usuarios.tabla-mini td { padding: 9px 16px; }
 .txt-vencida { color: var(--grave); }
 
 /* Ficha: lista de instalaciones y equipos de una instalación */
-.inst-filtros { padding: 10px 16px; }
+.cli-datos.ancho { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.inst-contrato { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 99px; background: var(--ok-bg); color: #146c45; font-size: 11px; font-weight: 700; white-space: nowrap; vertical-align: 1px; }
+
+/* Título de bloque compacto: lupa + buscador al lado + botón "+" verde */
+.cab-lupa { appearance: none; flex: none; width: 30px; height: 30px; min-height: 0; padding: 0; margin-left: 2px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: inherit; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.cab-lupa:hover, .cab-lupa.activo { background: var(--panel-muted); border-color: var(--border); filter: none; }
+.cli-bloque-t .cab-buscar { display: none; flex: 1 1 auto; min-width: 0; max-width: 420px; height: 32px; min-height: 0; padding: 5px 10px; font-size: 13px; font-weight: 500; }
+.buscando .cli-bloque-t .cab-buscar { display: block; }
+.btn-mas { appearance: none; flex: none; margin-left: auto; width: 32px; height: 32px; min-height: 0; padding: 0 0 2px; border: 0; border-radius: 9px; background: var(--ok); color: #fff; font-size: 23px; font-weight: 700; line-height: 1; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1px 2px rgba(16,40,60,.18); }
+.btn-mas:hover { filter: brightness(1.08); }
 .inst-neq { display: inline-block; min-width: 26px; padding: 2px 8px; border-radius: 99px; background: var(--ice-soft); color: var(--navy); font-weight: 800; font-size: 12.5px; }
 .inst-neq.cero { background: var(--panel-muted); color: var(--ink-soft); }
 .inst-flecha { font-size: 22px; line-height: 1; color: #9aa8b5; padding: 0 4px; }
@@ -603,7 +612,11 @@ table.tabla-inst td.inst-dir { white-space: normal; }
   table.tabla-usuarios.tabla-mini td:first-child { flex: 1 1 auto; min-width: 0; }
   table.tabla-usuarios.tabla-mini td.usr-perm { white-space: normal; text-align: right; font-size: 11.5px; line-height: 1.3; }
   table.tabla-usuarios.tabla-mini td.ta-r { white-space: normal; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-  .inst-filtros { padding: 10px 12px; }
+  .cli-datos.ancho { grid-template-columns: minmax(0, 1fr); }
+  .cab-lupa { width: 36px; height: 36px; font-size: 16px; }
+  .btn-mas { width: 38px; height: 38px; font-size: 26px; }
+  /* En móvil el buscador baja a su propia línea, debajo del título */
+  .buscando .cli-bloque-t .cab-buscar { order: 10; flex: 1 1 100%; max-width: none; height: 42px; font-size: 16px; }
   table.tabla-usuarios.tabla-inst td.usr-movil, table.tabla-usuarios.tabla-eqs td.usr-movil { flex-direction: column; align-items: flex-start; gap: 1px; font-size: 12px; }
   table.tabla-usuarios tr[hidden] { display: none; }
 }
