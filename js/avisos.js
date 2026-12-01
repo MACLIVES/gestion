@@ -39,7 +39,7 @@ async function viewAvisos(v, _id, params) {
 async function avisoForm(a = {}, preset = {}) {
   const [clientes, tecnicos] = await Promise.all([clientesList(), tecnicosList()]);
   const cid = a.cliente_id || preset.cliente_id;
-  const [inst, eqs] = await Promise.all([instalacionesDe(cid), equiposDe(a.instalacion_id || preset.instalacion_id)]);
+  const [inst, eqs] = await Promise.all([instalacionesDe(cid), equiposDe(a.instalacion_id || preset.instalacion_id, a.equipo_id)]);
   openModal(`<h2>${a.id ? 'Editar aviso ' + esc(a.numero) : 'Nuevo aviso'}</h2>
     <form id="fa">
       <div class="field"><label>Cliente *</label><select name="cliente_id" required>${optsRows(clientes, cid, '— Cliente —')}</select>

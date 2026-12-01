@@ -15,9 +15,11 @@ async function instalacionesDe(clienteId) {
   if (!clienteId) return [];
   return q(sb.from('instalaciones').select('id,nombre,direccion,poblacion').eq('cliente_id', clienteId).order('nombre'));
 }
-async function equiposDe(instId) {
+// Solo equipos activos (los dados de baja no salen), salvo el que ya tenga elegido el aviso/parte
+async function equiposDe(instId, mantenerId) {
   if (!instId) return [];
-  return q(sb.from('equipos').select('id,tipo,marca,modelo,ubicacion,refrigerante').eq('instalacion_id', instId).order('ubicacion'));
+  const qe = sb.from('equipos').select('id,tipo,marca,modelo,ubicacion,refrigerante').eq('instalacion_id', instId).order('ubicacion');
+  return q(mantenerId ? qe.or(`activo.eq.true,id.eq.${mantenerId}`) : qe.eq('activo', true));
 }
 const equipoLabel = e => [e.tipo, e.marca, e.modelo, e.ubicacion && `(${e.ubicacion})`].filter(Boolean).join(' ');
 

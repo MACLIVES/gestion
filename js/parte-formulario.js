@@ -31,7 +31,7 @@ async function viewParteForm(v, id, params) {
   const draft = JSON.parse(localStorage.getItem(draftKey) || 'null');
 
   const [clientes, tecnicos] = await Promise.all([clientesList(), tienePermiso('partes_validar') ? tecnicosList() : []]);
-  const [inst, eqs] = await Promise.all([instalacionesDe(p.cliente_id), equiposDe(p.instalacion_id)]);
+  const [inst, eqs] = await Promise.all([instalacionesDe(p.cliente_id), equiposDe(p.instalacion_id, p.equipo_id)]);
   const firmaUrl = p.firma_url ? await signedUrl(p.firma_url) : null;
   const fotoUrls = await signedUrls(fotos.map(f => f.ruta));
   const newPhotos = []; // {blob, url}
@@ -174,7 +174,7 @@ async function viewParteForm(v, id, params) {
         f.elements.cliente_id.value = d.cliente_id;
         f.elements.instalacion_id.innerHTML = optsRows(await instalacionesDe(d.cliente_id), d.instalacion_id, '— Instalación —');
       }
-      if (d.instalacion_id) f.elements.equipo_id.innerHTML = optsRows(await equiposDe(d.instalacion_id), d.equipo_id, '— Equipo (opcional) —', equipoLabel);
+      if (d.instalacion_id) f.elements.equipo_id.innerHTML = optsRows(await equiposDe(d.instalacion_id, d.equipo_id), d.equipo_id, '— Equipo (opcional) —', equipoLabel);
       for (const [k, val] of Object.entries(d)) {
         const el = f.elements[k]; if (!el || ['cliente_id'].includes(k)) continue;
         if (el.type === 'checkbox') el.checked = !!val; else el.value = val ?? '';

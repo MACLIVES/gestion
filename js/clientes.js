@@ -8,10 +8,10 @@ const FILTRO_CLI = { texto: '', tipo: '', estado: 'activos' };
 
 async function viewClientes(v) {
   const rows = await q(sb.from('clientes')
-    .select('*,instalaciones(id,equipos(id)),contratos(id,activo),avisos(id,estado)').order('nombre'));
+    .select('*,instalaciones(id,equipos(id,activo)),contratos(id,activo),avisos(id,estado)').order('nombre'));
   rows.forEach(c => {
     c._inst = (c.instalaciones || []).length;
-    c._eq = (c.instalaciones || []).reduce((s, i) => s + (i.equipos || []).length, 0);
+    c._eq = (c.instalaciones || []).reduce((s, i) => s + (i.equipos || []).filter(e => e.activo !== false).length, 0);
     c._contrato = (c.contratos || []).some(k => k.activo);
     c._abiertos = (c.avisos || []).filter(a => !['resuelto', 'cerrado', 'cancelado'].includes(a.estado)).length;
   });
@@ -258,7 +258,7 @@ async function viewCliente(v, id) {
     q(sb.from('partes').select('id,numero,fecha,estado,tipo,horas,perfiles!partes_tecnico_id_fkey(nombre)').eq('cliente_id', id).order('fecha', { ascending: false }).limit(8))
   ]);
   const puedeCli = tienePermiso('clientes_gestionar');
-  const nEq = inst.reduce((s, i) => s + (i.equipos || []).length, 0);
+  const nEq = inst.reduce((s, i) => s + (i.equipos || []).filter(e => e.activo !== false).length, 0);
   const contratosAct = contratos.filter(k => k.activo);
   const abiertos = avisos.filter(a => !['resuelto', 'cerrado', 'cancelado'].includes(a.estado)).length;
   const dir = [c.direccion, c.cp, c.poblacion].filter(Boolean).join(', ');
@@ -316,7 +316,7 @@ async function viewCliente(v, id) {
       <div class="usr-tabla-wrap"><table class="tabla-usuarios tabla-inst">
         <thead><tr><th>Instalación</th><th>Dirección</th><th>Población</th><th class="inst-col-prov">Provincia</th><th class="num">Equipos</th><th></th></tr></thead>
         <tbody>${inst.map(i => {
-          const n = (i.equipos || []).length;
+          const n = (i.equipos || []).filter(e => e.activo !== false).length;
           const pob = [i.cp, i.poblacion].filter(Boolean).join(' ');
           return `<tr class="fila-click" data-inst="${i.id}" data-busca="${esc(sinTildes([i.nombre, i.direccion, i.poblacion, i.cp, i.provincia, i.contacto].join(' ')))}">
             <td data-label="Nombre"><b>📍 ${esc(i.nombre)}</b>${conContrato.has(i.id) ? ' <span class="inst-contrato" title="Con contrato de mantenimiento activo">📅 Contrato</span>' : ''}${i.contacto || i.telefono ? `<div class="usr-tel">${esc([i.contacto, i.telefono].filter(Boolean).join(' · '))}</div>` : ''}</td>
@@ -370,8 +370,9 @@ async function viewInstalacion(v, id) {
   const puedeCli = tienePermiso('clientes_gestionar');
   const misContratos = contratos.filter(k => k.instalacion_id === id || k.cliente_id === i.cliente_id)
     .sort((a, b) => (b.activo - a.activo) || (a.instalacion_id ? 0 : 1) - (b.instalacion_id ? 0 : 1));
-  const equipos = (i.equipos || []).slice().sort((a, b) => (a.tipo || '').localeCompare(b.tipo || '') || (a.ubicacion || '').localeCompare(b.ubicacion || ''));
+  const equipos = (i.equipos || []).slice().sort((a, b) => ((a.activo === false) - (b.activo === false)) || (a.tipo || '').localeCompare(b.tipo || '') || (a.ubicacion || '').localeCompare(b.ubicacion || ''));
   const cli = i.clientes || {};
+  const nActivos = equipos.filter(e => e.activo !== false).length;
   const hoy = today();
   const dir = [i.direccion, [i.cp, i.poblacion].filter(Boolean).join(' '), i.provincia].filter(Boolean).join(', ');
   const proxRev = k => (k.revisiones || []).filter(r => ['pendiente', 'programada'].includes(r.estado)).map(r => r.fecha_prevista).sort()[0];
@@ -424,19 +425,19 @@ async function viewInstalacion(v, id) {
     </div>
 
     <div class="card usr-card cli-inst" id="bEq">
-      <div class="cli-bloque-t cli-pad">❄️ Equipos <span class="usr-num">${equipos.length}</span>
+      <div class="cli-bloque-t cli-pad">❄️ Equipos <span class="usr-num">${nActivos}</span>
         ${equipos.length ? cabLupa('Buscar por tipo, marca, modelo, situación o nº de serie') : ''}
         ${puedeCli ? btnMas('neI', 'Nuevo equipo') : ''}</div>
       ${equipos.length ? `<div class="usr-tabla-wrap"><table class="tabla-usuarios tabla-eqs">
         <thead><tr><th>Equipo</th><th title="Dónde está el equipo dentro de la instalación">Situado en</th><th class="eq-col-serie">Nº de serie</th><th class="eq-col-gas">Gas</th><th>Garantía</th><th></th></tr></thead>
-        <tbody>${equipos.map(e => `<tr data-busca="${esc(sinTildes([e.tipo, e.marca, e.modelo, e.ubicacion, e.num_serie, e.refrigerante].join(' ')))}">
+        <tbody>${equipos.map(e => `<tr class="${e.activo === false ? 'usr-inactivo eq-baja' : ''}" data-busca="${esc(sinTildes([e.tipo, e.marca, e.modelo, e.ubicacion, e.num_serie, e.refrigerante].join(' ')))}">
           <td data-label="Nombre"><b>${esc(e.tipo)}</b> ${esc([e.marca, e.modelo].filter(Boolean).join(' '))}${e.potencia_kw ? ` <span class="usr-tel">· ${e.potencia_kw} kW</span>` : ''}</td>
           <td class="usr-perm">${esc(e.ubicacion || '—')}</td>
           <td class="usr-usuario eq-col-serie">${esc(e.num_serie || '—')}</td>
           <td class="usr-perm eq-col-gas">${esc(e.refrigerante || '—')}${e.carga_kg ? ' · ' + e.carga_kg + ' kg' : ''}</td>
-          <td>${garantia(e)}</td>
+          <td>${e.activo === false ? '<span class="badge-estado inactivo"><i></i>De baja</span>' : garantia(e)}</td>
           <td class="usr-acc">${puedeCli ? `<button type="button" class="usr-ico editar" data-ee="${e.id}" title="Editar equipo" aria-label="Editar equipo">${USR_ICO.editar}</button>` : ''}</td>
-          <td class="usr-movil"><span>${esc([e.ubicacion, e.num_serie ? 'Nº ' + e.num_serie : '', e.refrigerante].filter(Boolean).join(' · ') || '—')}</span></td></tr>`).join('')}
+          <td class="usr-movil"><span>${e.activo === false ? '<b class="eq-baja-txt">De baja</b> · ' : ''}${esc([e.ubicacion, e.num_serie ? 'Nº ' + e.num_serie : '', e.refrigerante].filter(Boolean).join(' · ') || '—')}</span></td></tr>`).join('')}
           <tr class="sin-res" hidden><td colspan="6" class="usr-vacio">Ningún equipo coincide con la búsqueda.</td></tr>
         </tbody></table></div>` : '<div class="cli-vacio">Sin equipos registrados</div>'}
     </div>
@@ -514,8 +515,36 @@ function equipoForm(e = {}, onSaved) {
       <div class="row row-2"><div class="field"><label>Fecha instalación</label><input name="fecha_instalacion" type="date" value="${esc(e.fecha_instalacion)}"></div>
         <div class="field"><label>Garantía hasta</label><input name="garantia_hasta" type="date" value="${esc(e.garantia_hasta)}"></div></div>
       <div class="field"><label>Notas</label><textarea name="notas">${esc(e.notas)}</textarea></div>
-      <div class="actions"><button type="button" class="btn-ghost" data-close>Cancelar</button><button>Guardar</button></div>
+      ${e.id && e.activo === false ? '<div class="eq-aviso-baja">Este equipo está <b>dado de baja</b>: no sale al elegir equipo en avisos y partes, pero se conserva su historial.</div>' : ''}
+      <div class="actions eq-acciones">
+        ${e.id && tienePermiso('borrar') ? '<button type="button" class="btn-danger" id="delEq">Eliminar</button>' : ''}
+        ${e.id && tienePermiso('clientes_gestionar') ? `<button type="button" class="btn-ghost eq-btn-baja" id="bajaEq">${e.activo === false ? '↩️ Reactivar' : '⛔ Dar de baja'}</button>` : ''}
+        <span class="eq-hueco"></span>
+        <button type="button" class="btn-ghost" data-close>Cancelar</button><button>Guardar</button></div>
     </form>`, m => {
+    if ($('#bajaEq', m)) $('#bajaEq', m).onclick = async () => {
+      const baja = e.activo !== false;
+      if (baja && !(await confirmar('¿Dar de baja este equipo? Dejará de salir al elegir equipo en avisos y partes, pero se conserva todo su historial. Se puede reactivar cuando quieras.'))) return;
+      try {
+        await q(sb.from('equipos').update({ activo: !baja }).eq('id', e.id));
+        modal.close(); toast(baja ? 'Equipo dado de baja' : 'Equipo reactivado'); onSaved && onSaved();
+      } catch (err) { fail(err); }
+    };
+    if ($('#delEq', m)) $('#delEq', m).onclick = async () => {
+      try {
+        // Si el equipo ya sale en avisos o partes, se avisa: mejor darlo de baja
+        const [{ count: nAv }, { count: nPt }] = await Promise.all([
+          sb.from('avisos').select('id', { count: 'exact', head: true }).eq('equipo_id', e.id),
+          sb.from('partes').select('id', { count: 'exact', head: true }).eq('equipo_id', e.id)]);
+        const usos = [nAv ? `${nAv} aviso${nAv > 1 ? 's' : ''}` : '', nPt ? `${nPt} parte${nPt > 1 ? 's' : ''}` : ''].filter(Boolean).join(' y ');
+        const msg = usos
+          ? `Este equipo aparece en ${usos}. Si lo eliminas, esos se quedarán sin equipo asociado. Si ya no está en servicio, es mejor "Dar de baja". ¿Eliminarlo de todas formas?`
+          : '¿Eliminar este equipo definitivamente? No se puede deshacer.';
+        if (!(await confirmar(msg))) return;
+        await q(sb.from('equipos').delete().eq('id', e.id));
+        toast('Equipo eliminado'); onSaved && onSaved();
+      } catch (err) { fail(err); }
+    };
     $('#feq', m).onsubmit = async ev => {
       ev.preventDefault();
       const d = formData(ev.target);

@@ -1279,3 +1279,16 @@ a.ini-fila:hover { background: #f8fbfd; }
   .ini-chip { min-height: 34px; font-size: 13px; }
   .ini-dcha .gbtn-mini { min-height: 36px; }
 }
+
+/* Equipos dados de baja */
+table.tabla-usuarios tr.eq-baja td { opacity: .75; }
+table.tabla-usuarios tr.eq-baja td b { text-decoration: line-through; text-decoration-color: #aab4be; }
+.eq-baja-txt { color: var(--grave); font-weight: 700; }
+.eq-aviso-baja { margin: 4px 0 2px; padding: 9px 12px; border-radius: 9px; background: var(--grave-bg); color: #8f2a22; font-size: 12.5px; }
+.actions .eq-hueco { flex: 1 1 auto; }
+@media (max-width: 860px) {
+  .actions .eq-hueco { display: none; }
+  /* En móvil: Eliminar y Dar de baja arriba, Cancelar y Guardar debajo */
+  .modal-body > form > .actions.eq-acciones:last-child { flex-wrap: wrap; }
+  .modal-body .actions.eq-acciones button { flex: 1 1 calc(50% - 5px); }
+}
