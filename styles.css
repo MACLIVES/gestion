@@ -1292,3 +1292,8 @@ table.tabla-usuarios tr.eq-baja td b { text-decoration: line-through; text-decor
   .modal-body > form > .actions.eq-acciones:last-child { flex-wrap: wrap; }
   .modal-body .actions.eq-acciones button { flex: 1 1 calc(50% - 5px); }
 }
+
+/* Revisiones: botón de borrar junto a "Hacer parte" */
+.rev-acc { display: flex; align-items: center; gap: 6px; }
+.rev-acc .btn { white-space: nowrap; }
+.td-acciones .usr-ico { margin-left: 6px; vertical-align: middle; }
