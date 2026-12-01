@@ -6,15 +6,15 @@
 // la hace js/actualizaciones.js con version.json, así que este archivo
 // NO hay que tocarlo al publicar una versión.
 // ---------------------------------------------------------------
-const CACHE_NAME = 'maclive-shell-v1';
+const CACHE_NAME = 'maclive-shell-v2';
 
 const ASSETS_ESENCIALES = [
   './',
   './index.html',
   './styles.css',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
+  './icono-maclive-192.png',
+  './icono-maclive-512.png',
   './logo-maclive.svg',
   './logo-maclive-oscuro.svg',
   './logo-bandera.svg'
