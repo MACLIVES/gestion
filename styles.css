@@ -295,6 +295,14 @@ dialog#modal::backdrop { background: rgba(10,30,45,.45); }
 /* Izquierda: marca, frase y funciones */
 #loginScreen .login-hero{ flex:1; min-width:0; color:#fff; display:flex; flex-direction:column; justify-content:space-between; padding:40px 56px; }
 #loginScreen .login-brand{ display:flex; align-items:center; }
+/* Logo de MACLIVE arriba del formulario, en el panel blanco */
+#loginScreen .login-panel-logo{ margin:0 auto 34px; width:100%; max-width:300px; }
+/* Pantalla grande: el logo arriba del todo del panel blanco; el formulario sigue centrado */
+@media (min-width:821px){
+  #loginScreen .login-panel-logo{ position:absolute; top:44px; left:48px; right:48px; margin:0 auto; }
+}
+#loginScreen .login-panel-logo img{ display:block; width:100%; height:auto; cursor:pointer; transition:transform .15s; }
+#loginScreen .login-panel-logo img:hover{ transform:scale(1.02); }
 #loginScreen .login-marca{ height:62px; width:auto; display:block; cursor:pointer; filter:drop-shadow(0 6px 18px rgba(0,0,0,.35)); transition:transform .15s; }
 #loginScreen .login-marca:hover{ transform:scale(1.03); }
 #loginScreen .login-hero-txt{ max-width:480px; }
@@ -386,7 +394,8 @@ dialog#modal::backdrop { background: rgba(10,30,45,.45); }
 @media (max-width:820px){
   #loginScreen{ flex-direction:column; align-items:center; justify-content:center; padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom)); overflow-y:auto; }
   #loginScreen::before{ inset:0; animation:none; }
-  #loginScreen .login-hero{ flex:0 0 auto; padding:0 0 22px; }
+  #loginScreen .login-hero{ display:none; }
+  #loginScreen .login-panel-logo{ max-width:240px; margin-bottom:26px; }
   #loginScreen .login-hero-txt, #loginScreen .login-carril{ display:none; }
   #loginScreen .login-marca{ height:54px; }
   #loginScreen .login-panel{ width:100%; max-width:400px; flex:0 0 auto; border-radius:16px; padding:36px 26px 64px; box-shadow:0 25px 60px rgba(0,0,0,.4); overflow:visible; }

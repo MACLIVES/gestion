@@ -61,9 +61,7 @@ function pantallaLogin(panelHtml) {
     <div class="login-polvo" id="loginPolvo"></div>
 
     <div class="login-hero">
-      <div class="login-entra login-brand" style="animation-delay:.1s">
-        <img class="login-marca abre-acerca-de" src="logo-maclive-oscuro.svg" alt="MACLIVE S.L. · Aire acondicionado" title="Acerca de">
-      </div>
+      <div class="login-brand"></div>
       <div class="login-hero-txt">
         <span class="login-entra login-eyebrow" style="animation-delay:.3s">Gestión de mantenimiento y averías</span>
         <h2 class="login-entra" style="animation-delay:.45s">Cada avería,<br>bajo control.</h2>
@@ -91,6 +89,9 @@ function pantallaLogin(panelHtml) {
     </div>
 
     <div class="login-panel">
+      <div class="login-panel-logo login-entra" style="animation-delay:.25s">
+        <img class="abre-acerca-de" src="logo-maclive.svg" alt="MACLIVE S.L. · Aire acondicionado" title="Acerca de">
+      </div>
       <div class="login-card" id="loginCard">${panelHtml}</div>
       <div class="login-pie">
         <span>© ${new Date().getFullYear()} MACLIVE S.L.</span>
