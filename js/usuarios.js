@@ -27,25 +27,119 @@ async function llamarUsuariosAdmin(body) {
 function resumenPermisos(u) {
   if (u.rol === 'admin') return 'Acceso completo';
   const n = CLAVES_PERMISOS.filter(k => u.permisos && u.permisos[k]).length;
-  return n ? `${n} permiso${n === 1 ? '' : 's'}` : 'Solo sus avisos y partes';
+  return n ? `${n} permiso${n === 1 ? '' : 's'}` : 'Solo lo suyo';
 }
+
+// Iconos de las acciones de cada fila (como en GIDT)
+const USR_ICO = {
+  editar: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  desactivar: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 8l5 5M22 8l-5 5"/></svg>',
+  activar: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M16 11l2 2 4-4"/></svg>',
+  borrar: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>'
+};
+
+const sinTildes = t => (t || '').toString().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+function fConexion(d) {
+  if (!d) return '—';
+  const x = new Date(d), hoy = new Date();
+  const hh = x.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+  if (x.toDateString() === hoy.toDateString()) return 'Hoy ' + hh;
+  const ayer = new Date(hoy); ayer.setDate(hoy.getDate() - 1);
+  if (x.toDateString() === ayer.toDateString()) return 'Ayer ' + hh;
+  return x.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit' }) + ' ' + hh;
+}
+
+// Filtros de la pantalla (se recuerdan mientras la app está abierta)
+const FILTRO_USR = { texto: '', rol: '', estado: 'todos' };
 
 async function viewUsuarios(v) {
   if (!tienePermiso('usuarios')) { v.innerHTML = '<div class="card">No tienes permiso para gestionar usuarios.</div>'; return; }
-  const rows = await q(sb.from('perfiles').select('*').order('activo', { ascending: false }).order('nombre'));
+  const rows = await q(sb.from('perfiles').select('*').order('nombre'));
   S.cache.usuarios = rows;
-  v.innerHTML = `<div class="page-head"><h1>Usuarios</h1><button class="btn-warm" id="nuevoU">+ Nuevo usuario</button></div>
-    <div class="card"><div class="list">${rows.map(u => `
-      <a class="item usuario-item${u.activo ? '' : ' inactivo'}" href="#" data-u="${u.id}">
-        <div class="mi-cuenta-avatar">${esc(iniciales(u.nombre))}</div>
-        <div class="main"><div class="t">${esc(u.nombre)}${u.id === S.me.id ? ' <span class="muted small">(tú)</span>' : ''}</div>
-          <div class="s"><b>@${esc(u.usuario || '')}</b>${u.email ? ' · ' + esc(u.email) : ''}${u.telefono ? ' · ' + esc(u.telefono) : ''}</div>
-          <div class="s">${esc(resumenPermisos(u))}</div></div>
-        <div class="r"><span class="badge rol-${u.rol}">${ROLES[u.rol]}</span>
-          ${u.activo ? '' : '<span class="badge b-cerrado">Inactivo</span>'}</div>
-      </a>`).join('')}</div></div>`;
+  const n = { todos: rows.length, activos: rows.filter(r => r.activo).length };
+  n.inactivos = n.todos - n.activos;
+
+  v.innerHTML = `<div class="page-head usr-head">
+      <div><h1>👤 Usuarios</h1><p class="muted small" style="margin:2px 0 0">Alta y gestión de accesos a la app.</p></div>
+      <div class="row" style="flex-wrap:nowrap">
+        <button class="gbtn usr-recargar" id="recargarU" title="Recargar" aria-label="Recargar">🔄</button>
+        <button class="gbtn gbtn-primario" id="nuevoU">➕ Nuevo usuario</button>
+      </div>
+    </div>
+    <div class="card usr-card">
+      <div class="usr-filtros">
+        <div class="usr-buscar"><span aria-hidden="true">🔍</span>
+          <input class="form-input" id="fUsrTxt" type="search" placeholder="Buscar por nombre, usuario, correo o teléfono" value="${esc(FILTRO_USR.texto)}"></div>
+        <select class="form-input usr-sel" id="fUsrRol">
+          <option value="">Todos los roles</option>${Object.entries(ROLES).map(([k, l]) => `<option value="${k}"${FILTRO_USR.rol === k ? ' selected' : ''}>${l}</option>`).join('')}
+        </select>
+        <div class="toggle-seg usr-estado" id="fUsrEstado">
+          ${[['todos', 'Todos', n.todos], ['activos', 'Activos', n.activos], ['inactivos', 'Desactivados', n.inactivos]].map(([k, l, c]) =>
+            `<button type="button" class="toggle-seg-btn${FILTRO_USR.estado === k ? ' activo' : ''}" data-e="${k}">${l} <span class="usr-num">${c}</span></button>`).join('')}
+        </div>
+      </div>
+      <div class="usr-tabla-wrap">
+        <table class="tabla-usuarios">
+          <thead><tr><th>Nombre</th><th>Usuario</th><th class="usr-col-correo">Correo electrónico</th><th>Rol</th><th class="usr-col-perm">Permisos</th><th class="usr-col-con">Última conexión</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="usrBody"></tbody>
+        </table>
+      </div>
+      <div class="usr-pie" id="usrPie"></div>
+    </div>`;
+
+  function pintar() {
+    const t = sinTildes(FILTRO_USR.texto.trim());
+    const lista = rows.filter(u =>
+      (!FILTRO_USR.rol || u.rol === FILTRO_USR.rol) &&
+      (FILTRO_USR.estado === 'todos' || (FILTRO_USR.estado === 'activos' ? u.activo : !u.activo)) &&
+      (!t || sinTildes([u.nombre, u.usuario, u.email, u.telefono].join(' ')).includes(t)));
+    const yoId = S.me.id;
+    $('#usrBody').innerHTML = lista.length ? lista.map(u => {
+      const yo = u.id === yoId, tocaAdmin = u.rol === 'admin' && !esAdmin();
+      return `<tr class="${u.activo ? '' : 'usr-inactivo'}">
+        <td data-label="Nombre"><b>${esc(u.nombre)}</b>${yo ? ' <span class="usr-tu">tú</span>' : ''}${u.telefono ? `<div class="usr-tel">${esc(u.telefono)}</div>` : ''}</td>
+        <td class="usr-movil"><span class="usr-usuario">@${esc(u.usuario || '')}</span><span class="badge-rol ${u.rol}">${u.rol === 'admin' ? 'Admin' : ROLES[u.rol]}</span><span class="badge-estado ${u.activo ? 'activo' : 'inactivo'}"><i></i>${u.activo ? 'Activo' : 'Desactivado'}</span></td>
+        <td data-label="Usuario" class="usr-usuario">${esc(u.usuario || '')}</td>
+        <td data-label="Correo" class="usr-col-correo usr-correo">${esc(u.email || '—')}</td>
+        <td data-label="Rol"><span class="badge-rol ${u.rol}">${u.rol === 'admin' ? 'Admin' : ROLES[u.rol]}</span></td>
+        <td data-label="Permisos" class="usr-col-perm usr-perm">${esc(resumenPermisos(u))}</td>
+        <td data-label="Última conexión" class="usr-col-con usr-con">${fConexion(u.ultima_conexion)}</td>
+        <td data-label="Estado"><span class="badge-estado ${u.activo ? 'activo' : 'inactivo'}"><i></i>${u.activo ? 'Activo' : 'Desactivado'}</span></td>
+        <td class="usr-acc"><div class="usr-acciones">
+          <button type="button" class="usr-ico editar" data-editar="${u.id}" title="Editar" aria-label="Editar">${USR_ICO.editar}</button>
+          ${yo || tocaAdmin ? '' : `<button type="button" class="usr-ico ${u.activo ? 'desactivar' : 'activar'}" data-toggle="${u.id}" title="${u.activo ? 'Desactivar' : 'Activar'}" aria-label="${u.activo ? 'Desactivar' : 'Activar'}">${u.activo ? USR_ICO.desactivar : USR_ICO.activar}</button>`}
+          ${yo || tocaAdmin || !tienePermiso('borrar') ? '' : `<button type="button" class="usr-ico borrar" data-borrar="${u.id}" title="Borrar" aria-label="Borrar">${USR_ICO.borrar}</button>`}
+        </div></td></tr>`;
+    }).join('') : `<tr><td colspan="8" class="usr-vacio">No hay usuarios con estos filtros.</td></tr>`;
+    $('#usrPie').textContent = lista.length === rows.length ? `${rows.length} usuario${rows.length === 1 ? '' : 's'}` : `${lista.length} de ${rows.length} usuarios`;
+
+    $$('[data-editar]').forEach(b => b.onclick = () => usuarioForm(rows.find(r => r.id === b.dataset.editar)));
+    $$('[data-toggle]').forEach(b => b.onclick = async () => {
+      const u = rows.find(r => r.id === b.dataset.toggle);
+      const activar = !u.activo;
+      if (!(await confirmar(activar ? `¿Activar a ${u.nombre}? Podrá volver a entrar en la app.` : `¿Desactivar a ${u.nombre}? No podrá entrar en la app hasta que se vuelva a activar.`))) return;
+      try { await q(sb.from('perfiles').update({ activo: activar }).eq('id', u.id)); S.cache.tecnicos = null; toast(activar ? 'Usuario activado' : 'Usuario desactivado'); route(); }
+      catch (e) { fail(e); }
+    });
+    $$('[data-borrar]').forEach(b => b.onclick = async () => {
+      const u = rows.find(r => r.id === b.dataset.borrar);
+      if (!(await confirmar(`¿Borrar a ${u.nombre}? No se puede deshacer. Si ya tiene partes o avisos, mejor desactívalo.`))) return;
+      try { await llamarUsuariosAdmin({ accion: 'borrar', id: u.id }); toast('Usuario borrado'); S.cache.tecnicos = null; route(); }
+      catch (e) { fail(e); }
+    });
+  }
+
+  let tmr;
+  $('#fUsrTxt').oninput = e => { clearTimeout(tmr); tmr = setTimeout(() => { FILTRO_USR.texto = e.target.value; pintar(); }, 150); };
+  $('#fUsrRol').onchange = e => { FILTRO_USR.rol = e.target.value; pintar(); };
+  $$('#fUsrEstado .toggle-seg-btn').forEach(b => b.onclick = () => {
+    FILTRO_USR.estado = b.dataset.e;
+    $$('#fUsrEstado .toggle-seg-btn').forEach(x => x.classList.toggle('activo', x === b));
+    pintar();
+  });
+  $('#recargarU').onclick = () => route();
   $('#nuevoU').onclick = () => usuarioForm();
-  $$('[data-u]').forEach(a => a.onclick = e => { e.preventDefault(); usuarioForm(rows.find(u => u.id === a.dataset.u)); });
+  pintar();
 }
 
 // Emoji de cada permiso (como en GIDT)

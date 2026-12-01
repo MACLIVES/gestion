@@ -191,6 +191,7 @@ dl.kv dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
 /* ---------- Modal & toast ---------- */
 dialog#modal { border: 0; border-radius: 16px; padding: 0; width: min(560px, 94vw); max-height: 90vh; box-shadow: 0 25px 60px rgba(0,0,0,.3); }
 dialog#modal::backdrop { background: rgba(10,30,45,.45); }
+dialog#modal:focus, dialog#modal:focus-visible { outline: none; }
 .modal-body { padding: 20px; overflow-y: auto; max-height: 90vh; }
 #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(20px); background: #15212c; color: #fff; padding: 10px 18px; border-radius: 10px; opacity: 0; pointer-events: none; transition: .25s; z-index: 100; max-width: 90vw; text-align: center; }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -404,6 +405,79 @@ dialog#modal::backdrop { background: rgba(10,30,45,.45); }
 }
 /* Como en SALIDAS/GIDT: sin @media (prefers-reduced-motion), para que las
    animaciones se vean también en los PCs del trabajo con efectos desactivados. */
+
+
+/* ---------- Pantalla de Usuarios (como en GIDT): filtros + tabla compacta ---------- */
+.usr-head h1 { margin: 0; }
+.usr-recargar { padding: 9px 11px; font-size: 15px; line-height: 1; }
+.card.usr-card { padding: 0; overflow: hidden; }
+.usr-filtros { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid var(--border); background: #fff; }
+.usr-buscar { position: relative; flex: 1 1 260px; min-width: 200px; }
+.usr-buscar span { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; opacity: .6; pointer-events: none; }
+.usr-buscar .form-input { padding-left: 32px; }
+.usr-sel { width: auto; flex: 0 0 170px; }
+.usr-estado { flex: 0 0 auto; }
+.usr-estado .toggle-seg-btn { flex: 0 0 auto; padding: 8px 12px; }
+.usr-num { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 99px; background: var(--panel-muted); color: var(--ink-soft); font-size: 11px; margin-left: 3px; }
+.toggle-seg-btn.activo .usr-num { background: #fff; color: var(--navy); }
+.usr-tabla-wrap { overflow-x: auto; }
+table.tabla-usuarios { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.tabla-usuarios th { text-align: left; padding: 10px 14px; background: var(--panel-muted); color: var(--ink-soft); font-size: 11.5px; text-transform: uppercase; letter-spacing: .3px; font-weight: 700; border-bottom: 1px solid var(--border); white-space: nowrap; }
+table.tabla-usuarios td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+table.tabla-usuarios tbody tr:hover { background: #f8fbfd; }
+table.tabla-usuarios tr:last-child td { border-bottom: 0; }
+table.tabla-usuarios tr.usr-inactivo td { color: var(--ink-soft); }
+table.tabla-usuarios tr.usr-inactivo td b { color: var(--ink-soft); }
+.usr-tu { font-size: 10.5px; font-weight: 700; background: var(--ice-soft); color: var(--navy); padding: 1px 6px; border-radius: 99px; vertical-align: 1px; }
+.usr-tel { font-size: 11.5px; color: var(--ink-soft); }
+.usr-usuario { font-family: var(--font-mono); font-size: 12.5px; }
+.usr-correo, .usr-perm, .usr-con { font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; }
+.usr-acc { text-align: right; white-space: nowrap; width: 1%; }
+td.usr-movil { display: none; }
+.usr-vacio { text-align: center; padding: 30px !important; color: var(--ink-soft); }
+.usr-pie { padding: 10px 16px; font-size: 12px; color: var(--ink-soft); border-top: 1px solid var(--border); background: var(--panel-muted); }
+.badge-rol { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; letter-spacing: .3px; white-space: nowrap; }
+.badge-rol.admin { background: #1d2f45; color: #fff; }
+.badge-rol.oficina { background: var(--ice-soft); color: #0a6e94; }
+.badge-rol.tecnico { background: #fff1e6; color: #a34d0d; }
+.badge-estado { font-size: 11.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.badge-estado.activo { color: var(--ok); }
+.badge-estado.inactivo { color: var(--ink-soft); }
+.badge-estado i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.usr-acciones { display: inline-flex; gap: 6px; }
+.usr-ico { width: 32px; height: 32px; min-height: 0; border-radius: 8px; padding: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border); background: #fff; }
+.usr-ico:hover { filter: none; }
+.usr-ico.editar { color: #1d6fd6; }
+.usr-ico.editar:hover { background: #e6f0fe; border-color: #bbd3fa; }
+.usr-ico.desactivar { color: #b45309; }
+.usr-ico.desactivar:hover { background: #fef3c7; border-color: #fcd34d; }
+.usr-ico.activar { color: var(--ok); }
+.usr-ico.activar:hover { background: #e1f5ea; border-color: #a8d5b5; }
+.usr-ico.borrar { color: var(--bad); }
+.usr-ico.borrar:hover { background: #fde4e2; border-color: #f5b7a9; }
+@media (max-width: 1250px) { .usr-col-perm { display: none; } }
+@media (max-width: 1050px) { .usr-col-correo { display: none; } }
+
+/* Móvil: cada usuario en una fila compacta de dos líneas */
+@media (max-width: 860px) {
+  .usr-head > div:first-child p { display: none; }
+  .page-head > .row > .usr-recargar { flex: 0 0 auto; padding: 9px 14px; }
+  .usr-filtros { padding: 12px; gap: 8px; }
+  .usr-buscar { flex: 1 1 100%; }
+  .usr-sel { flex: 1 1 auto; }
+  .usr-estado { flex: 1 1 100%; }
+  .usr-estado .toggle-seg-btn { flex: 1 1 0; padding: 8px 4px; font-size: 12px; }
+  table.tabla-usuarios thead { display: none; }
+  table.tabla-usuarios, table.tabla-usuarios tbody { display: block; }
+  table.tabla-usuarios tr { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "nom acc" "info acc"; column-gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  table.tabla-usuarios tr:last-child { border-bottom: 0; }
+  table.tabla-usuarios td { display: none; padding: 0; border: 0; }
+  table.tabla-usuarios td[data-label="Nombre"] { display: block; grid-area: nom; font-size: 14px; }
+  table.tabla-usuarios td[data-label="Nombre"] .usr-tel { display: none; }
+  table.tabla-usuarios td.usr-acc { display: flex; grid-area: acc; align-items: center; }
+  table.tabla-usuarios td.usr-movil { display: flex; grid-area: info; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 3px; }
+  table.tabla-usuarios td.usr-vacio { display: block; grid-column: 1 / -1; }
+}
 
 /* =====================================================================
    MÓVIL (≤ 860 px): optimizaciones para usar la app con una mano en obra
