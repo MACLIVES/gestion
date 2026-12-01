@@ -43,7 +43,7 @@ function renderShell() {
   $('#miCuenta').onclick = () => openModal(`
     <div class="mi-cuenta">
       <div class="mi-cuenta-avatar">${esc(iniciales(S.me.nombre))}</div>
-      <div><b>${esc(S.me.nombre)}</b><div class="muted small">${esc(S.me.email || '')}</div><div class="muted small">${ROLES[S.me.rol]}</div></div>
+      <div><b>${esc(S.me.nombre)}</b><div class="muted small">@${esc(S.me.usuario || '')}${S.me.email ? ' · ' + esc(S.me.email) : ''}</div><div class="muted small">${ROLES[S.me.rol]}</div></div>
     </div>
     <div class="list" style="margin-top:12px">
       ${tienePermiso('usuarios') ? `<a class="item" href="#/usuarios" data-close>${icon('users')}<div class="main"><div class="t">Usuarios</div><div class="s">Crear usuarios, roles y permisos</div></div></a>` : ''}

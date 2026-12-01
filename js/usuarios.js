@@ -39,7 +39,7 @@ async function viewUsuarios(v) {
       <a class="item usuario-item${u.activo ? '' : ' inactivo'}" href="#" data-u="${u.id}">
         <div class="mi-cuenta-avatar">${esc(iniciales(u.nombre))}</div>
         <div class="main"><div class="t">${esc(u.nombre)}${u.id === S.me.id ? ' <span class="muted small">(tú)</span>' : ''}</div>
-          <div class="s">${esc(u.email || '')}${u.telefono ? ' · ' + esc(u.telefono) : ''}</div>
+          <div class="s"><b>@${esc(u.usuario || '')}</b>${u.email ? ' · ' + esc(u.email) : ''}${u.telefono ? ' · ' + esc(u.telefono) : ''}</div>
           <div class="s">${esc(resumenPermisos(u))}</div></div>
         <div class="r"><span class="badge rol-${u.rol}">${ROLES[u.rol]}</span>
           ${u.activo ? '' : '<span class="badge b-cerrado">Inactivo</span>'}</div>
@@ -66,11 +66,14 @@ function usuarioForm(u = null) {
     ${tocaAdmin ? '<div class="notice">Este usuario es administrador: solo otro administrador puede modificarlo.</div>' : ''}
     <form id="fu" autocomplete="off">
       <div class="field"><label>Nombre *</label><input name="nombre" required value="${esc(u.nombre)}" ${tocaAdmin ? 'disabled' : ''}></div>
+      <div class="field"><label>Usuario * <span class="muted">(para entrar en la app)</span></label>
+        <input name="usuario" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9._\-]{3,30}" value="${esc(u.usuario)}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ej.: juan.perez" ${tocaAdmin ? 'disabled' : ''}>
+        <div class="small muted" style="margin-top:4px">Letras, números, punto, guion o guion bajo. Sin espacios ni tildes.</div></div>
       ${nuevo
-        ? `<div class="field"><label>Email *</label><input name="email" type="email" required autocomplete="off"></div>
+        ? `<div class="field"><label>Correo electrónico * <span class="muted">(para recuperar la contraseña)</span></label><input name="email" type="email" required autocomplete="off"></div>
            <div class="field"><label>Contraseña * <span class="muted">(mín. 8 caracteres)</span></label>
              <div class="pass-wrap"><input name="password" type="password" minlength="8" required autocomplete="new-password"><button type="button" class="btn-ghost btn-sm" id="verPass">Ver</button></div></div>`
-        : `<div class="field"><label>Email</label><div class="row" style="flex-wrap:nowrap"><input value="${esc(u.email)}" disabled style="flex:1">
+        : `<div class="field"><label>Correo electrónico</label><div class="row" style="flex-wrap:nowrap"><input value="${esc(u.email)}" disabled style="flex:1">
              ${tocaAdmin ? '' : '<button type="button" class="btn-ghost btn-sm" id="cambiarEmail">Cambiar</button>'}</div></div>`}
       <div class="field"><label>Teléfono</label><input name="telefono" type="tel" value="${esc(u.telefono)}" ${tocaAdmin ? 'disabled' : ''}></div>
 
@@ -130,12 +133,12 @@ function usuarioForm(u = null) {
       try {
         if (nuevo) {
           await llamarUsuariosAdmin({
-            accion: 'crear', nombre: f.elements.nombre.value.trim(), email: f.elements.email.value.trim(),
+            accion: 'crear', nombre: f.elements.nombre.value.trim(), usuario: f.elements.usuario.value.trim().toLowerCase(), email: f.elements.email.value.trim(),
             password: f.elements.password.value, telefono: f.elements.telefono.value.trim(), rol, permisos: leerPermisos()
           });
           toast('Usuario creado');
         } else {
-          const d = { nombre: f.elements.nombre.value.trim(), telefono: f.elements.telefono.value.trim() || null, permisos: leerPermisos() };
+          const d = { nombre: f.elements.nombre.value.trim(), usuario: f.elements.usuario.value.trim().toLowerCase(), telefono: f.elements.telefono.value.trim() || null, permisos: leerPermisos() };
           if (!yo) { d.rol = rol; d.activo = f.elements.activo.checked; }
           await q(sb.from('perfiles').update(d).eq('id', u.id));
           if (yo) { S.me = { ...S.me, ...d }; }
@@ -143,7 +146,11 @@ function usuarioForm(u = null) {
         }
         S.cache.tecnicos = null;
         modal.close(); route();
-      } catch (err) { fail(err); btn.disabled = false; }
+      } catch (err) {
+        if (/perfiles_usuario_unico|duplicate/i.test(err.message)) err = new Error('Ya existe ese nombre de usuario');
+        else if (/perfiles_usuario_formato/i.test(err.message)) err = new Error('El usuario solo puede tener letras, números, punto, guion o guion bajo (3 a 30 caracteres)');
+        fail(err); btn.disabled = false;
+      }
     };
 
     if ($('#cambiarPass', m)) $('#cambiarPass', m).onclick = () => pedirTexto({
@@ -152,9 +159,9 @@ function usuarioForm(u = null) {
     }, async valor => { await llamarUsuariosAdmin({ accion: 'cambiar_password', id: u.id, password: valor }); toast('Contraseña cambiada'); });
 
     if ($('#cambiarEmail', m)) $('#cambiarEmail', m).onclick = () => pedirTexto({
-      titulo: 'Cambiar email', texto: `Nuevo email para ${u.nombre}. Con él entrará en la app.`, etiqueta: 'Email',
-      tipo: 'email', valor: u.email, boton: 'Cambiar email'
-    }, async valor => { await llamarUsuariosAdmin({ accion: 'cambiar_email', id: u.id, email: valor }); toast('Email cambiado'); route(); });
+      titulo: 'Cambiar correo electrónico', texto: `Nuevo correo electrónico de ${u.nombre}. Se usa para recuperar la contraseña.`, etiqueta: 'Correo electrónico',
+      tipo: 'email', valor: u.email, boton: 'Cambiar correo'
+    }, async valor => { await llamarUsuariosAdmin({ accion: 'cambiar_email', id: u.id, email: valor }); toast('Correo electrónico cambiado'); route(); });
 
     if ($('#borrarU', m)) $('#borrarU', m).onclick = async () => {
       if (!(await confirmar(`¿Eliminar a ${u.nombre}? No se puede deshacer. Si ya tiene partes o avisos, mejor desactívalo.`))) return;
